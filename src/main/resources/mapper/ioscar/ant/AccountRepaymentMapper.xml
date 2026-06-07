@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.ioscar.AccountRepaymentANTMapper">
+    <resultMap id="BaseResultMap" type="com.rabbit.dto.ioscar.AccountRepaymentDto">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="accountId" column="account_id" jdbcType="BIGINT"/>
+        <result property="debtorId" column="debtor_id" jdbcType="BIGINT"/>
+        <result property="lastDebtAmount" column="last_debt_amount" jdbcType="DECIMAL"/>
+        <result property="repayAmount" column="repay_amount" jdbcType="DECIMAL"/>
+        <result property="validAmount" column="valid_amount" jdbcType="DECIMAL"/>
+        <result property="performanceAmount" column="performance_amount" jdbcType="DECIMAL"/>
+        <result property="currentDebtAmount" column="current_debt_amount" jdbcType="DECIMAL"/>
+        <result property="oweAmount" column="owe_amount" jdbcType="DECIMAL"/>
+        <result property="repayTime" column="repay_time" jdbcType="TIMESTAMP"/>
+        <result property="repayMonth" column="repay_month" jdbcType="VARCHAR"/>
+        <result property="feeRate" column="fee_rate" jdbcType="DECIMAL"/>
+        <result property="repayRemark" column="repay_remark" jdbcType="VARCHAR"/>
+        <result property="remark" column="remark" jdbcType="VARCHAR"/>
+        <result property="matched" column="matched" jdbcType="TINYINT"/>
+        <result property="assessed" column="assessed" jdbcType="TINYINT"/>
+        <result property="enterAmount" column="enter_amount" jdbcType="DECIMAL"/>
+        <result property="adjustAmount" column="adjust_amount" jdbcType="DECIMAL"/>
+        <result property="adjustScore" column="adjust_score" jdbcType="DECIMAL"/>
+        <result property="repayType" column="repay_type" jdbcType="INTEGER"/>
+        <result property="givend" column="givend" jdbcType="INTEGER"/>
+        <result property="creditAdjustment" column="creditAdjustment" jdbcType="INTEGER"/>
+        <result property="seatTypeId" column="seat_type_id" jdbcType="BIGINT"/>
+        <result property="currentOutAmount" column="current_out_amount" jdbcType="DECIMAL"/>
+        <result property="version" column="version" jdbcType="INTEGER"/>
+    </resultMap>
+    <select id="getNormalRepaymentCount" resultType="java.lang.Integer">
+        <![CDATA[
+        SELECT COUNT(1) FROM ioscar_customersystem_customerbasic.account_repayment
+        WHERE
+            created_time>=#{startTime} AND created_time<#{endTime}
+        AND deleted=0
+        ]]>
+    </select>
+
+    <!--业务库蚂蚁还款调整数-->
+    <select id="getAntNormalAdjustCount" resultType="java.lang.Integer">
+        select
+            COUNT(1)
+        from
+            account_repayment_adjust_record
+        where
+            adjust_to_year=#{year}
+          and adjust_to_month=#{month}
+          and deleted=0
+    </select>
+
+    <!--ANT业务库分值汇总-->
+    <select id="getNormalRepayment" resultType="com.rabbit.dto.ioscar.BusinessScoreDto">
+        <![CDATA[
+        SELECT
+            SUM(ar.valid_amount*ar.fee_rate) sumValidScore, /*结佣分值*/
+            SUM(ar.valid_amount*ar.fee_rate*arr.user_repay_rate*arr.execution_ratio) sumRepayScore/*电催分值*/
+        FROM ioscar_customersystem_customerbasic.account_repayment ar
+
+        LEFT JOIN ioscar_customersystem_customerbasic.account_repayment_result arr ON ar.id = arr.repayment_id
+                 LEFT JOIN ioscar_customersystem_customerbasic.account_category ac ON ac.account_id = ar.account_id
+        WHERE
+            ar.created_time>=#{startTime} AND ar.created_time<=#{endTime}
+          AND ac.customer_hand not in('A1','A1_v','A1n')
+          AND ar.deleted=0 AND arr.deleted=0
+        ]]>
+    </select>
+
+    <!--业务库蚂蚁还款调整分值-->
+    <select id="getANTNormalAdjustTotalScore" resultType="java.math.BigDecimal">
+        select
+            sum((arar.fee_rate * arar.adjust_amount + arar.adjust_score) * arr.execution_ratio) as totalScore
+        from
+            account_repayment_adjust_record arar
+                LEFT JOIN account_repayment ar ON ar.id = arar.repayment_id
+                LEFT JOIN account_repayment_result arr ON arr.account_id = ar.account_id
+                LEFT JOIN account_category ac ON ac.account_id = ar.account_id
+        where
+            arar.adjust_to_year=#{year}
+          and arar.adjust_to_month=#{month}
+          and ac.customer_hand not in('A1','A1_v','A1n')
+          and arar.deleted=0
+    </select>
+
+    <!--业务库蚂蚁还款调整分值明细 经理-->
+    <select id="getAntUserManagerAdjustScoreDetail" resultType="com.rabbit.dto.ioscar.V3UserManagerAdjustScoreDto">
+        select
+            a.id,
+            e.user_id,
+            e.user_name,
+            e.group_id,
+            e.group_name,
+            e.unit_id,
+            e.unit_name,
+            c.repay_remark,
+            c.created_time as addTime,
+            d.internal_assess_type,
+            f.customer_name,
+            f.province_name,
+            d.account_age,
+            f.service_name,
+            d.product_type,
+            f.entrust_date,
+            DATE_FORMAT(c.created_time,'%Y-%m') yearMonth,
+            ((a.fee_rate * a.adjust_amount + a.adjust_score) * e.user_repay_rate) * e.execution_ratio as totalScore
+        from
+            account_repayment_adjust_record a
+                join account_repayment c on a.repayment_id = c.Id
+                join account_repayment_result e on c.Id = e.repayment_id
+                join account_category d on c.account_id = d.account_id
+                join account f on f.id = c.account_id
+        where a.adjust_to_year=#{year} and a.adjust_to_month=#{month}
+          and c.repay_type = 1
+          and a.adjust_reason_type_id!=8
+          and d.customer_hand not in('A1','A1_v','A1n')
+          and a.adjust_type in (1,2,3)
+          and c.givend = 0
+          and c.credit_adjustment = 0
+          and a.deleted=0 and c.deleted=0
+    </select>
+
+    <!--ANT业务库调整分值明细 根据分组查询-->
+    <select id="getNormalAntRepaymentAdjustDetailsByGroupIds" resultType="com.rabbit.dto.ioscar.AccountRepaymentAdjustUserScore">
+        select
+        a.id,e.user_id,e.user_name,e.group_id,e.group_name,e.unit_id,e.unit_name,
+        d.internal_assess_type,
+        f.customer_name,
+        f.province_name,
+        d.account_age,
+        f.service_name,
+        d.product_type,
+        f.entrust_date,
+        c.repay_remark,(a.fee_rate * a.adjust_amount + a.adjust_score) * e.user_repay_rate * e.execution_ratio as adjustScore
+        from
+        account_repayment_adjust_record a
+        join account_repayment c on a.repayment_id = c.Id
+        join account_repayment_result e on c.Id = e.repayment_id
+        join account_category d on c.account_id = d.account_id
+        join account f on f.id = c.account_id
+        where a.adjust_to_year=#{year} and a.adjust_to_month=#{month}
+        and c.repay_type = 1
+        and a.adjust_reason_type_id!=8
+        and d.customer_hand not in('A1','A1_v','A1n')
+        and a.adjust_type in (1,2,3)
+        and c.givend = 0
+        and c.credit_adjustment = 0
+        and a.deleted=0 and c.deleted=0
+        <if test="groupIds!=null and groupIds.size>0" >
+            AND e.group_id IN
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.user_id NOT IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+    <!--ANT业务库电催分值明细-兼容离职人员-->
+    <select id="getNormalRepaymentDetail" resultType="com.rabbit.dto.ioscar.BusinessScoreDto">
+        SELECT
+        b.user_id,
+        SUM(a.valid_amount * a.fee_rate * b.user_repay_rate * b.execution_ratio) as sumRepayScore
+        FROM
+        ioscar_customersystem_customerbasic.account_repayment a
+        JOIN ioscar_customersystem_customerbasic.account_repayment_result b ON a.id = b.repayment_id
+        JOIN ioscar_customersystem_customerbasic.account_category ac ON ac.account_id = a.account_id
+        JOIN cbf_user.us_user uu ON uu.id = b.user_id
+        WHERE
+        <![CDATA[
+            a.created_time >= #{startTime}
+          AND a.created_time <= #{endTime}
+          AND (uu.quit_time IS NULL OR a.created_time < DATE_ADD(uu.quit_time, INTERVAL 1 DAY))
+        ]]>
+        <if test="userIds != null and userIds.size > 0">
+            AND b.user_id IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND a.givend = 0
+        AND a.credit_adjustment = 0
+        AND ac.customer_hand not in('A1','A1_v','A1n')
+        AND a.deleted = 0
+        AND b.deleted = 0
+        GROUP BY b.user_id
+    </select>
+
+    <!--ANT业务库电催分值明细 不分组-->
+    <select id="getNormalRepaymentDetails" resultType="com.rabbit.dto.ioscar.AccountRepaymentUserScore">
+        SELECT
+        a.id,
+        b.unit_id,
+        b.unit_name,
+        b.group_id,
+        b.group_name,
+        b.user_id,
+        b.user_name,
+        a.repay_remark,
+        d.internal_assess_type,
+        c.customer_name,
+        c.province_name,
+        d.account_age,
+        c.service_name,
+        d.product_type,
+        c.entrust_date,
+        (a.valid_amount * a.fee_rate * b.user_repay_rate * b.execution_ratio) as repayScore
+        FROM
+        ioscar_customersystem_customerbasic.account_repayment a
+        JOIN ioscar_customersystem_customerbasic.account_repayment_result b ON a.id = b.repayment_id
+        JOIN ioscar_customersystem_customerbasic.account c on  c.id = a.account_id
+        JOIN ioscar_customersystem_customerbasic.account_category d on d.account_id = a.account_id
+        WHERE
+        <![CDATA[
+            a.created_time >= #{startTime}
+          AND a.created_time <= #{endTime}
+        ]]>
+        <if test="userIds != null and userIds.size > 0">
+            AND b.user_id IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND a.givend = 0
+        AND a.credit_adjustment = 0
+        and d.customer_hand not in('A1','A1_v','A1n')
+        AND a.deleted = 0
+        AND b.deleted = 0
+    </select>
+
+    <!--ANT业务库电催分值明细 根据分组查询-->
+    <select id="getNormalRepaymentDetailsByGroupIds" resultType="com.rabbit.dto.ioscar.AccountRepaymentUserScore">
+        SELECT
+        a.id,
+        b.unit_id,
+        b.unit_name,
+        b.group_id,
+        b.group_name,
+        b.user_id,
+        b.user_name,
+        a.repay_remark,
+        (a.valid_amount * a.fee_rate * b.user_repay_rate * b.execution_ratio) as repayScore,
+        d.internal_assess_type,
+        c.customer_name,
+        c.province_name,
+        d.account_age,
+        c.service_name,
+        d.product_type,
+        c.entrust_date
+        FROM
+        ioscar_customersystem_customerbasic.account_repayment a
+        JOIN ioscar_customersystem_customerbasic.account_repayment_result b ON a.id = b.repayment_id
+        JOIN ioscar_customersystem_customerbasic.account c on  c.id = a.account_id
+        JOIN ioscar_customersystem_customerbasic.account_category d on d.account_id = a.account_id
+        WHERE
+        <![CDATA[
+            a.created_time >= #{startTime}
+          AND a.created_time <= #{endTime}
+        ]]>
+        <if test="groupIds != null and groupIds.size > 0">
+            and b.group_id in
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds != null and userIds.size > 0">
+            AND b.user_id NOT IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND a.givend = 0
+        AND a.credit_adjustment = 0
+        AND d.customer_hand not in('A1','A1_v','A1n')
+        AND a.deleted = 0
+        AND b.deleted = 0
+    </select>
+
+    <!--ANT团队电催分值明细-->
+    <select id="getGroupRepaymentDetail" resultType="com.rabbit.dto.ioscar.BusinessGroupScoreDto">
+        SELECT
+        SUM(a.valid_amount * a.fee_rate * b.user_repay_rate * b.execution_ratio) as sumRepayScore
+        FROM
+        ioscar_customersystem_customerbasic.account_repayment a
+        JOIN ioscar_customersystem_customerbasic.account_repayment_result b ON a.id = b.repayment_id
+        JOIN account_category ac ON ac.account_id = a.account_id
+        WHERE
+        <![CDATA[
+            a.created_time >= #{startTime}
+          AND a.created_time <= #{endTime}
+        ]]>
+        <if test="groupIds != null and groupIds.size > 0">
+            and b.group_id in
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds != null and userIds.size > 0">
+            and b.user_id not in
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND a.givend = 0
+        AND a.credit_adjustment = 0
+        AND ac.customer_hand not in('A1','A1_v','A1n')
+        AND a.deleted = 0
+        AND b.deleted = 0
+    </select>
+
+    <!--ANT团队结佣折算分值明细-->
+    <select id="getGroupObversionRepaymentDetail" resultType="com.rabbit.dto.ioscar.BusinessGroupScoreDto">
+        SELECT
+        b.group_id,
+        d.internal_assess_type,
+        c.customer_name,
+        c.province_name,
+        d.account_age,
+        c.service_name,
+        d.product_type,
+        c.entrust_date,
+        d.branch_bank,
+        SUM(a.valid_amount * a.fee_rate * b.execution_ratio) as validScore
+        FROM
+        ioscar_customersystem_customerbasic.account_repayment a
+        JOIN ioscar_customersystem_customerbasic.account_repayment_result b ON a.id = b.repayment_id
+        JOIN ioscar_customersystem_customerbasic.account c on  c.id = a.account_id
+        JOIN ioscar_customersystem_customerbasic.account_category d on d.account_id = a.account_id
+        WHERE
+        <![CDATA[
+            a.created_time >= #{startTime}
+          AND a.created_time <= #{endTime}
+        ]]>
+        <if test="groupIds != null and groupIds.size > 0">
+            and b.group_id in
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND a.givend = 0
+        AND a.credit_adjustment = 0
+        and d.customer_hand not in('A1','A1_v','A1n')
+        AND a.deleted = 0
+        AND b.deleted = 0
+        AND d.deleted = 0
+        GROUP BY d.internal_assess_type,c.customer_name, c.province_name,d.account_age,c.service_name, d.product_type, c.entrust_date ,d.branch_bank;
+    </select>
+
+
+    <!--ANT团队结佣折算分值明细 不分组-->
+    <select id="getObversionRepaymentDetail" resultType="com.rabbit.dto.ioscar.BusinessGroupScoreDto">
+        SELECT
+        a.id,
+        b.unit_id,
+        b.unit_name,
+        b.group_id,
+        b.group_name,
+        b.user_id,
+        b.user_name,
+        a.repay_remark,
+        d.internal_assess_type,
+        c.customer_name,
+        c.province_name,
+        d.account_age,
+        c.service_name,
+        d.product_type,
+        c.entrust_date,
+        (a.valid_amount * a.fee_rate * b.execution_ratio) as validScore
+        FROM
+        ioscar_customersystem_customerbasic.account_repayment a
+        JOIN ioscar_customersystem_customerbasic.account_repayment_result b ON a.id = b.repayment_id
+        JOIN ioscar_customersystem_customerbasic.account c on  c.id = a.account_id
+        JOIN ioscar_customersystem_customerbasic.account_category d on d.account_id = a.account_id
+        WHERE
+        <![CDATA[
+            a.created_time >= #{startTime}
+          AND a.created_time <= #{endTime}
+        ]]>
+        <if test="groupIds != null and groupIds.size > 0">
+            and b.group_id in
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND a.givend = 0
+        AND a.credit_adjustment = 0
+        and d.customer_hand not in('A1','A1_v','A1n')
+        AND a.deleted = 0
+        AND b.deleted = 0
+        AND d.deleted = 0
+    </select>
+
+    <!--ANT业务库调整分值明细 不分组-->
+    <select id="getNormalAntRepaymentAdjustDetails" resultType="com.rabbit.dto.ioscar.AccountRepaymentAdjustUserScore">
+        select
+        a.id,
+        e.user_id,
+        e.user_name,
+        e.group_id,
+        e.group_name,
+        e.unit_id,
+        e.unit_name,
+        d.internal_assess_type,
+        ac.customer_name,
+        ac.province_name,
+        d.account_age,
+        ac.service_name,
+        d.product_type,
+        ac.entrust_date,
+        c.repay_remark,(a.fee_rate * a.adjust_amount + a.adjust_score) * e.user_repay_rate * e.execution_ratio as adjustScore
+        from
+        account_repayment_adjust_record a
+        join account_repayment c on a.repayment_id = c.Id
+        join account_repayment_result e on c.Id = e.repayment_id
+        JOIN account ac on ac.id = c.account_id
+        JOIN account_category d on d.account_id = c.account_id
+        where
+        a.adjust_to_year = #{year}
+        and a.adjust_to_month = #{month}
+        and c.repay_type = 1
+        and a.adjust_reason_type_id != 8
+        and d.customer_hand not in('A1', 'A1_v', 'A1n')
+        and a.adjust_type in (1, 2, 3)
+        and c.givend = 0
+        and c.credit_adjustment = 0
+        and a.deleted = 0
+        and c.deleted = 0
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.user_id IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+
+    <!--业务库蚂蚁还款调整分值明细-->
+    <select id="getANTNormalAdjustScoreDetail" resultType="com.rabbit.dto.ioscar.BusinessScoreDto">
+        select
+        e.user_id,
+        sum(((a.fee_rate * a.adjust_amount + a.adjust_score) * e.user_repay_rate) * e.execution_ratio) as sumAdjustSum
+        from
+        account_repayment_adjust_record a
+        join account_repayment c on a.repayment_id = c.Id
+        join account_repayment_result e on c.Id = e.repayment_id
+        JOIN ioscar_customersystem_customerbasic.account_category ac ON ac.account_id = c.account_id
+        where a.adjust_to_year=#{year} and a.adjust_to_month=#{month}
+        and c.repay_type = 1
+        and a.adjust_reason_type_id!=8
+        AND ac.customer_hand not in('A1','A1_v','A1n')
+        and a.adjust_type in(1,2,3)
+        and c.givend = 0
+        and c.credit_adjustment = 0
+        and a.deleted=0 and c.deleted=0
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.user_id IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        group by e.user_id
+    </select>
+
+
+    <!--业务库蚂蚁还款调整分值明细 -->
+    <select id="getANTUserAdjustScoreDetail" resultType="com.rabbit.dto.ioscar.V3UserAdjustScoreDto">
+        select
+        c.created_time as addTime,
+        e.group_id,
+        DATE_FORMAT(c.created_time,'%Y-%m') yearMonth,
+        SUM(((a.fee_rate * a.adjust_amount + a.adjust_score) * e.user_repay_rate) * e.execution_ratio) as totalScore
+        from
+        account_repayment_adjust_record a
+        join account_repayment c on a.repayment_id = c.Id
+        join account_repayment_result e on c.Id = e.repayment_id
+        join account_category ac ON ac.account_id = c.account_id
+        where a.adjust_to_year=#{year} and a.adjust_to_month=#{month}
+        and c.repay_type = 1
+        and c.givend = 0
+        and c.credit_adjustment = 0
+        and a.adjust_reason_type_id!=8
+        AND ac.customer_hand not in('A1','A1_v','A1n')
+        and a.adjust_type in(1,2,3)
+        and a.deleted=0 and c.deleted=0
+        <if test="groupIds!=null and groupIds.size>0" >
+            AND e.group_id IN
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        GROUP BY e.group_id,DATE_FORMAT(c.created_time, '%Y-%m' )
+    </select>
+
+</mapper>

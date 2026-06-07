@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.rabbit.dao.v3.AccountRepaymentV3Mapper">
+    <resultMap id="BaseResultMap" type="com.rabbit.dto.v3.AccountRepaymentV3Dto">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="debtorId" column="DebtorId" jdbcType="BIGINT"/>
+        <result property="accountId" column="AccountId" jdbcType="BIGINT"/>
+        <result property="lastDebtAmount" column="LastDebtAmount" jdbcType="DECIMAL"/>
+        <result property="repayAmount" column="RepayAmount" jdbcType="DECIMAL"/>
+        <result property="validAmount" column="ValidAmount" jdbcType="DECIMAL"/>
+        <result property="currentDebtAmount" column="CurrentDebtAmount" jdbcType="DECIMAL"/>
+        <result property="repayTime" column="RepayTime" jdbcType="TIMESTAMP"/>
+        <result property="feeRate" column="FeeRate" jdbcType="DECIMAL"/>
+        <result property="repayRemark" column="RepayRemark" jdbcType="VARCHAR"/>
+        <result property="remark" column="Remark" jdbcType="VARCHAR"/>
+        <result property="isMatched" column="IsMatched" jdbcType="TINYINT"/>
+        <result property="isAssessed" column="IsAssessed" jdbcType="TINYINT"/>
+        <result property="seatTypeId" column="SeatTypeId" jdbcType="BIGINT"/>
+        <result property="currentOutAmount" column="CurrentOutAmount" jdbcType="DECIMAL"/>
+    </resultMap>
+    <select id="getRepaymentANTCount" resultType="java.lang.Integer">
+        <![CDATA[
+            SELECT
+            count(1)
+            from
+            T_AccountRepaymentResult a
+            join T_AccountRepayment b on a.RepaymentId = b.Id
+            join T_AccountCategory d on d.AccountId= b.AccountId
+            where
+            b.AddTime>=#{startTime}
+            and b.AddTime<=#{endTime}
+            and d.CategoryType2 in ('蚂蚁后排')
+            and b.IsValid=1
+        ]]>
+    </select>
+
+    <!--蚂蚁业务库分值  来源v3-->
+    <select id="getRepaymentANT"  resultMap="BaseResultMap">
+        <![CDATA[
+        SELECT
+            SUM(b.ValidAmount*b.FeeRate) sumValidScore, /*结佣分值*/
+            SUM(b.ValidAmount*b.FeeRate*a.UserRepayRate) sumRepayScore /*电催分值*/
+        from
+            T_AccountRepaymentResult a
+                join T_AccountRepayment b on a.RepaymentId = b.Id
+                join T_AccountCategory d on d.AccountId= a.AccountId
+        where
+            b.AddTime>=#{startTime}
+          and b.AddTime<=#{endTime}
+          and d.CategoryType2 in ('蚂蚁后排')
+          and b.IsValid=1
+        ]]>
+    </select>
+
+
+    <!--蚂蚁业务库电催个人分值明细-->
+    <select id="getNormalRepaymentDetail" resultType="com.rabbit.dto.ioscar.BusinessScoreDto">
+        SELECT
+        a.UserId,
+        SUM(b.ValidAmount) sumValidScore, /*结佣分值*/
+        SUM(b.ValidAmount*b.FeeRate*a.UserRepayRate) sumRepayScore /*电催分值*/
+        from
+        T_AccountRepaymentResult a
+        join T_AccountRepayment b on a.RepaymentId = b.Id
+        join T_AccountCategory d on d.AccountId= b.AccountId
+        WHERE
+        <![CDATA[
+        b.AddTime>=#{startTime}
+        and b.AddTime<=#{endTime}
+        and d.CategoryType2 in ('蚂蚁后排')
+        ]]>
+        <if test="userIds!=null and userIds.size>0" >
+          AND a.UserId IN
+          <foreach collection="userIds" item="item" open="(" separator="," close=")">
+              #{item}
+          </foreach>
+        </if>
+        and b.IsValid=1
+        GROUP BY a.UserId
+    </select>
+
+
+    <!--蚂蚁业务库电催分值明细 不分组-->
+    <select id="getNormalRepaymentDetails" resultType="com.rabbit.dto.ioscar.AccountRepaymentUserScore">
+        SELECT
+        b.id,a.AssessUnitId as unit_id,a.AssessUnitName as unit_name,a.AssessGroupId as group_id,a.AssessGroupName as group_name,a.UserId,a.UserName,
+        b.RepayRemark,
+        b.ValidAmount*b.FeeRate*a.UserRepayRate as repayScore /*电催分值*/
+        from
+        T_AccountRepaymentResult a
+        join T_AccountRepayment b on a.RepaymentId = b.Id
+        join T_AccountCategory d on d.AccountId= b.AccountId
+        WHERE
+        <![CDATA[
+        b.AddTime>=#{startTime}
+        and b.AddTime<#{endTime}
+        and d.CategoryType2 in ('蚂蚁后排')
+        ]]>
+        <if test="userIds!=null and userIds.size>0" >
+            AND a.UserId IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and b.IsValid=1
+    </select>
+
+    <!--蚂蚁业务库电催分值明细 不分组-->
+    <select id="getNormalRepaymentDetailsByGroupIds" resultType="com.rabbit.dto.ioscar.AccountRepaymentUserScore">
+        SELECT
+        b.id,
+        a.AssessUnitId,
+        a.AssessUnitName,
+        a.AssessGroupId,
+        a.AssessGroupName,
+        a.UserId,
+        a.UserName,
+        b.RepayRemark,
+        (b.ValidAmount*b.FeeRate*a.UserRepayRate) sumRepayScore /*电催分值*/
+        from
+        T_AccountRepaymentResult a
+        join T_AccountRepayment b on a.RepaymentId = b.Id
+        join T_AccountCategory d on d.AccountId= b.AccountId
+        WHERE
+        <![CDATA[
+        b.AddTime>=#{startTime}
+        and b.AddTime<=#{endTime}
+        and d.CategoryType2 in ('蚂蚁后排')
+        ]]>
+        <if test="groupIds != null and groupIds.size > 0">
+            and a.AssessGroupId IN
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds!=null and userIds.size>0" >
+            AND a.UserId NOT IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and b.IsValid=1
+    </select>
+
+    <!--蚂蚁团队电催分值明细-->
+    <select id="getGroupRepaymentDetail" resultType="com.rabbit.dto.ioscar.BusinessGroupScoreDto">
+        SELECT
+        a.AssessGroupId as groupId,
+        SUM(b.ValidAmount*b.FeeRate) sumValidScore, /*结佣分值*/
+        SUM(b.ValidAmount*b.FeeRate*a.UserRepayRate) sumRepayScore /*电催分值*/
+        from
+        T_AccountRepaymentResult a
+        join T_AccountRepayment b on a.RepaymentId = b.Id
+        join T_Account c on c.id= a.AccountId
+        join T_AccountCategory d on d.AccountId= b.AccountId
+        where
+        <![CDATA[
+        b.AddTime>=#{startTime}
+        and b.AddTime<=#{endTime}
+        ]]>
+        and d.CategoryType2 in ('蚂蚁后排')
+        and c.CustomerId=1
+        and b.IsValid=1
+        <if test="groupIds!=null and groupIds.size>0" >
+            and a.AssessGroupId in
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds!=null and userIds.size>0" >
+            AND a.UserId not in
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        group by a.AssessGroupId
+    </select>
+
+
+    <!--蚂蚁团队电催分值明细-->
+    <select id="getGroupObversionRepaymentDetail" resultType="com.rabbit.dto.ioscar.BusinessGroupScoreDto">
+        select
+        e.UserId,
+        c.addTime,
+        e.AssessGroupId as groupId,
+        d.CategoryType2 as internal_assess_type,
+        f.CustomerName as customer_name,
+        f.ProvinceName as province_name,
+        d.CategoryType10 as account_age,
+        service.`Name` as service_name,
+        d.CategoryType3 as product_type,
+        f.OutDate as entrust_date,
+        DATE_FORMAT(c.AddTime,'%Y-%m') yearMonth,
+        SUM(c.ValidAmount * c.FeeRate) as validScore
+        from
+        T_AccountRepayment c
+        join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+        join T_AccountCategory d on c.AccountId= d.AccountId
+        join T_Account f on f.id = c.AccountId
+        join `Customer.Service.Db`.TServiceType service ON service.Id = f.ServiceId
+        where
+        <![CDATA[
+        c.AddTime>=#{startTime}
+        and c.AddTime<=#{endTime}
+        ]]>
+        <if test="groupIds!=null and groupIds.size>0" >
+            and e.AssessGroupId in
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and d.CategoryType2 in ('蚂蚁后排')
+        and c.RepayTypeId = 1
+        and c.IsValid=1
+        GROUP BY e.AssessGroupId,
+            d.CategoryType2,
+            f.CustomerName,
+            f.ProvinceName,
+            d.CategoryType10,
+            service.`Name`,
+            d.CategoryType3,
+            f.OutDate
+    </select>
+
+
+    <!--蚂蚁团队电催分值明细-->
+    <select id="getObversionRepaymentDetail" resultType="com.rabbit.dto.ioscar.BusinessGroupScoreDto">
+        select
+        c.id,
+        e.UserId as userId,e.UserName as userName,e.AssessGroupId as groupId,e.AssessGroupName groupName,e.AssessUnitId unitId,e.AssessUnitName unitName,
+        c.addTime,
+        e.AssessGroupId as groupId,
+        d.CategoryType2 as internal_assess_type,
+        f.CustomerName as customer_name,
+        f.ProvinceName as province_name,
+        d.CategoryType10 as account_age,
+        service.`Name` as service_name,
+        d.CategoryType3 as product_type,
+        f.OutDate as entrust_date,
+        DATE_FORMAT(c.AddTime,'%Y-%m') yearMonth,
+        (c.ValidAmount * c.FeeRate) as validScore
+        from
+        T_AccountRepayment c
+        join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+        join T_AccountCategory d on c.AccountId= d.AccountId
+        join T_Account f on f.id = c.AccountId
+        join `Customer.Service.Db`.TServiceType service ON service.Id = f.ServiceId
+        where
+        <![CDATA[
+        c.AddTime>=#{startTime}
+        and c.AddTime<=#{endTime}
+        ]]>
+        <if test="groupIds!=null and groupIds.size>0" >
+            and e.AssessGroupId in
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and d.CategoryType2 in ('蚂蚁后排')
+        and c.RepayTypeId = 1
+        and c.IsValid=1
+    </select>
+
+</mapper>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.PerfRepaymentRefreshLogMapper">
+
+<!--    <resultMap id="BaseResultMap" type="com.icbf.assess.model.perf.PerfRepaymentRefreshLog">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="repaymentId" column="repayment_id" jdbcType="BIGINT"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="groupId" column="group_id" jdbcType="BIGINT"/>
+            <result property="unitId" column="unit_id" jdbcType="BIGINT"/>
+            <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+            <result property="groupName" column="group_name" jdbcType="VARCHAR"/>
+            <result property="unitName" column="unit_name" jdbcType="VARCHAR"/>
+            <result property="oldUserId" column="old_user_id" jdbcType="BIGINT"/>
+            <result property="oldGroupId" column="old_group_id" jdbcType="BIGINT"/>
+            <result property="oldUnitId" column="old_unit_id" jdbcType="BIGINT"/>
+            <result property="oldUserName" column="old_user_name" jdbcType="VARCHAR"/>
+            <result property="oldGroupName" column="old_group_name" jdbcType="VARCHAR"/>
+            <result property="oldUnitName" column="old_unit_name" jdbcType="VARCHAR"/>
+            <result property="repaymentJson" column="repayment_json" jdbcType="VARCHAR"/>
+            <result property="createdUserId" column="created_user_id" jdbcType="BIGINT"/>
+            <result property="createdUserName" column="created_user_name" jdbcType="VARCHAR"/>
+            <result property="createdTime" column="created_time" jdbcType="TIMESTAMP"/>
+            <result property="updatedUserId" column="updated_user_id" jdbcType="BIGINT"/>
+            <result property="updatedUserName" column="updated_user_name" jdbcType="VARCHAR"/>
+            <result property="updatedTime" column="updated_time" jdbcType="TIMESTAMP"/>
+            <result property="deleted" column="deleted" jdbcType="TINYINT"/>
+            <result property="version" column="version" jdbcType="INTEGER"/>
+    </resultMap>-->
+
+    <sql id="Base_Column_List">
+        id,repayment_id,user_id,
+        group_id,unit_id,user_name,
+        group_name,unit_name,old_user_id,
+        old_group_id,old_unit_id,old_user_name,
+        old_group_name,old_unit_name,repayment_json,
+        created_user_id,created_user_name,created_time,
+        updated_user_id,updated_user_name,updated_time,
+        deleted,version
+    </sql>
+</mapper>

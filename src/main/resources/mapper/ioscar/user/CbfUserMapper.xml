@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.ioscar.user.CbfUserMapper">
+    <!--考核年月内在职人员-->
+    <select id="getJobUserQuantity" resultType="java.lang.Integer" >
+        SELECT
+            count(1)
+        FROM
+            us_user uu
+                LEFT JOIN us_user_account uua ON uu.id = uua.user_id
+                LEFT JOIN us_user_position_rel uupr ON uu.id = uupr.user_id and uupr.position_identifying = 1
+                LEFT JOIN us_position up ON up.id = uupr.position_id
+                LEFT JOIN ( SELECT * FROM us_dictionary WHERE system_type = 'juese' ) ud ON ud.system_value = up.organize_role_type
+        where uu.quit_time is null and uupr.company_id=#{companyId}
+    </select>
+
+    <!--考核年月内离职人员-->
+    <select id="getQuitUserQuantity" resultType="java.lang.Integer" >
+        <![CDATA[
+        SELECT
+            count(1)
+        FROM
+            us_user uu
+                LEFT JOIN us_user_account uua ON uu.id = uua.user_id
+                LEFT JOIN us_user_position_rel uupr ON uu.id = uupr.user_id
+                AND uupr.position_identifying = 1
+                LEFT JOIN us_position up ON up.id = uupr.position_id
+                LEFT JOIN ( SELECT * FROM us_dictionary WHERE system_type = 'juese' ) ud ON ud.system_value = up.organize_role_type
+        WHERE
+            uu.quit_time IS NOT NULL
+          AND uu.quit_time >= #{quitStartDate} And uu.quit_time < #{quitEndDate}
+          AND uupr.company_id =#{companyId}
+        ]]>
+    </select>
+</mapper>

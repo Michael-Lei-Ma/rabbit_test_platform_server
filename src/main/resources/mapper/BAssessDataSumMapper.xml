@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.BAssessDataSumMapper">
+    <resultMap id="BaseResultMap" type="com.rabbit.model.BAssessDataSum">
+        <!--@mbg.generated-->
+        <!--@Table t_client-->
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="sum_repayment_count" jdbcType="INTEGER" property="sumRepaymentCount"/>
+        <result column="sum_adjust_count" jdbcType="INTEGER" property="sumAdjustCount"/>
+        <result column="sum_valid_score" jdbcType="DECIMAL" property="sumValidScore"/>
+        <result column="sum_repay_score" jdbcType="DECIMAL" property="sumRepayScore"/>
+        <result column="sum_visit_score" jdbcType="DECIMAL" property="sumVisitScore"/>
+        <result column="sum_adjust_score" jdbcType="DECIMAL" property="sumAdjustScore"/>
+        <result column="sum_active_staff" jdbcType="INTEGER" property="sumActiveStaff"/>
+        <result column="sum_dimission" jdbcType="INTEGER" property="sumDimission"/>
+        <result column="assess_sum_repayment_count" jdbcType="INTEGER" property="assessSumRepaymentCount"/>
+        <result column="assess_sum_adjust_count" jdbcType="INTEGER" property="assessSumAdjustCount"/>
+        <result column="assess_sum_valid_score" jdbcType="DECIMAL" property="assessSumValidScore"/>
+        <result column="assess_sum_repay_score" jdbcType="DECIMAL" property="assessSumRepayScore"/>
+        <result column="assess_sum_visit_score" jdbcType="DECIMAL" property="assessSumVisitScore"/>
+        <result column="assess_sum_adjust_score" jdbcType="DECIMAL" property="assessSumAdjustScore"/>
+        <result column="assess_sum_active_staff" jdbcType="INTEGER" property="assessSumActiveStaff"/>
+        <result column="assess_sum_dimission" jdbcType="INTEGER" property="assessSumDimission"/>
+        <result column="business_id" jdbcType="INTEGER" property="businessId"/>
+        <result column="year" jdbcType="VARCHAR" property="year"/>
+        <result column="month" jdbcType="VARCHAR" property="month"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id, sum_repayment_count, sum_adjust_count, sum_valid_score, sum_repay_score, sum_visit_score, sum_adjust_score,
+        sum_active_staff,sum_dimission,assess_sum_repayment_count, assess_sum_adjust_count,
+        assess_sum_valid_score, assess_sum_repay_score, assess_sum_visit_score,assess_sum_adjust_score,
+        assess_sum_active_staff,assess_sum_dimission,business_id, year, month, create_time
+    </sql>
+    <select id="selectBusinessScore" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from b_assess_data_sum
+        <where>
+            1=1
+            <if test="businessId != null and businessId != ''">
+                and business_id = #{businessId}
+            </if>
+            <if test="year != null and year != ''">
+                and year = #{year}
+            </if>
+            <if test="month != null and month != ''">
+                and month = #{month}
+            </if>
+        </where>
+    </select>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.BAssessDataSum" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+        insert into b_assess_data_sum (sum_repayment_count, sum_adjust_count, sum_valid_score, sum_repay_score, sum_visit_score,
+                                    sum_adjust_score,sum_active_staff,sum_dimission,assess_sum_repayment_count, assess_sum_adjust_count,
+                                       assess_sum_valid_score, assess_sum_repay_score, assess_sum_visit_score,assess_sum_adjust_score,
+                                       assess_sum_active_staff,assess_sum_dimission, business_id, year, month, create_time)
+        values (#{sumRepaymentCount,jdbcType=INTEGER}, #{sumAdjustCount,jdbcType=INTEGER}, #{sumValidScore,jdbcType=DECIMAL},
+        #{sumRepayScore,jdbcType=DECIMAL}, #{sumVisitScore,jdbcType=DECIMAL}, #{sumAdjustScore,jdbcType=DECIMAL},
+                #{sumActiveStaff,jdbcType=INTEGER},#{sumDimission,jdbcType=INTEGER},#{assessSumRepaymentCount,jdbcType=INTEGER},
+                #{assessSumAdjustCount,jdbcType=INTEGER}, #{assessSumValidScore,jdbcType=DECIMAL},#{assessSumRepayScore,jdbcType=DECIMAL},
+                #{assessSumVisitScore,jdbcType=DECIMAL}, #{assessSumAdjustScore,jdbcType=DECIMAL},#{assessSumActiveStaff,jdbcType=INTEGER},
+                #{assessSumDimission,jdbcType=INTEGER},#{businessId,jdbcType=INTEGER},#{year,jdbcType=VARCHAR},#{month,jdbcType=VARCHAR},
+                #{createTime,jdbcType=TIMESTAMP})
+    </insert>
+
+    <update id="update" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.BAssessDataSum" useGeneratedKeys="true">
+        <!--@mbg.generated-->
+        update
+        b_assess_data_sum
+        set
+            sum_repayment_count=#{sumRepaymentCount,jdbcType=INTEGER},
+            sum_adjust_count=#{sumAdjustCount,jdbcType=INTEGER},
+            sum_valid_score=#{sumValidScore,jdbcType=DECIMAL},
+            sum_repay_score=#{sumRepayScore,jdbcType=DECIMAL},
+            sum_visit_score=#{sumVisitScore,jdbcType=DECIMAL},
+            sum_adjust_score=#{sumAdjustScore,jdbcType=DECIMAL},
+            sum_active_staff=#{sumActiveStaff,jdbcType=INTEGER},
+            sum_dimission=#{sumDimission,jdbcType=INTEGER},
+            assess_sum_repayment_count=#{assessSumRepaymentCount,jdbcType=INTEGER},
+            assess_sum_adjust_count=#{assessSumAdjustCount,jdbcType=INTEGER},
+            assess_sum_valid_score=#{assessSumValidScore,jdbcType=DECIMAL},
+            assess_sum_repay_score=#{assessSumRepayScore,jdbcType=DECIMAL},
+            assess_sum_visit_score=#{assessSumVisitScore,jdbcType=DECIMAL},
+            assess_sum_adjust_score=#{assessSumAdjustScore,jdbcType=DECIMAL},
+            assess_sum_active_staff=#{assessSumActiveStaff,jdbcType=INTEGER},
+            assess_sum_dimission=#{assessSumDimission,jdbcType=INTEGER},
+            business_id=#{businessId,jdbcType=INTEGER},
+            year=#{year,jdbcType=VARCHAR},
+            month=#{month,jdbcType=VARCHAR}
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+</mapper>

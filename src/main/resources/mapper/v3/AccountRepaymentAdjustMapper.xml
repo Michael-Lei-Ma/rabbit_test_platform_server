@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.rabbit.dao.v3.AccountRepaymentAdjustV3Mapper">
+
+    <!--业务库CBC还款调整数-->
+    <select id="getCBCNormalAdjustCount" resultType="java.lang.Integer">
+        select
+            COUNT(1)
+        from
+            T_RepaymentAdjustRecord a
+                join T_AccountRepayment c on a.RepaymentId = c.Id
+                join T_AccountCategory d on c.AccountId= d.AccountId
+        WHERE d.CategoryType2 in ('工行', '光大', '广发', '建行', '交行', '农行', '平安', '浦发', '其他银行', '兴业', '银行零售', '招行', '中信', '中行')
+        AND a.AdjustToYear=#{year} and a.AdjustToMonth=#{month} and a.IsValid=1
+    </select>
+
+    <!--业务库CBE还款调整数-->
+    <select id="getCBENormalAdjustCount" resultType="java.lang.Integer">
+        select
+            COUNT(1)
+        from
+            T_RepaymentAdjustRecord a
+                join T_AccountRepayment c on a.RepaymentId = c.Id
+                join T_AccountCategory d on c.AccountId= d.AccountId
+        WHERE d.CategoryType2 in ('微众','持牌消金','车贷','汽车金融','京东','新项目','度小满','平安汽融')
+        AND a.AdjustToYear=#{year} and a.AdjustToMonth=#{month} and a.IsValid=1
+    </select>
+    <!--业务库CBC还款调整分值-->
+    <select id="getCBCNormalAdjustTotalScore" resultType="java.math.BigDecimal">
+        select
+            sum(a.FeeRate * a.AdjustAmount + a.AdjustScore) as totalScore
+        from
+            T_RepaymentAdjustRecord a
+                join T_AccountRepayment c on a.RepaymentId = c.Id
+                join T_AccountCategory d on c.AccountId= d.AccountId
+                join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+        WHERE d.CategoryType2 in ('工行', '光大', '广发', '建行', '交行', '农行', '平安', '浦发', '其他银行', '兴业', '银行零售', '招行', '中信', '中行')
+          AND a.AdjustToYear=#{year} and a.AdjustToMonth=#{month} and a.IsValid=1
+    </select>
+
+    <!--CBC业务库调整分值明细 不分组-->
+    <select id="getNormalRepaymentAdjustDetails" resultType="com.rabbit.dto.ioscar.AccountRepaymentAdjustUserScore">
+        select
+        a.id,e.UserId,e.UserName,e.AssessGroupId as groupId,e.AssessGroupName groupName,e.AssessUnitId unitId,e.AssessUnitName unitName,
+        d.CategoryType2 as internal_assess_type,
+        f.CustomerName as customer_name,
+        f.ProvinceName as province_name,
+        d.CategoryType10 as account_age,
+        service.`Name` as service_name,
+        d.CategoryType3 as product_type,
+        f.OutDate as entrust_date,
+        c.RepayRemark repayRemark,(a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate as adjustScore
+        from
+        T_RepaymentAdjustRecord a
+        join T_AccountRepayment c on a.RepaymentId = c.Id
+        join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+        join T_AccountCategory d on c.AccountId= d.AccountId
+        join T_Account f on f.id = c.AccountId
+        join `Customer.Service.Db`.TServiceType service ON service.Id = f.ServiceId
+        where
+        a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+        and d.CategoryType2 in ('工行', '光大', '广发', '建行', '交行', '农行', '平安', '浦发', '其他银行', '兴业', '银行零售', '招行', '中信', '中行')
+        and c.RepayTypeId = 1
+        and a.AdjustReasonTypeId!=8
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.UserId IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and a.AdjustTypeId = 1
+        and a.IsValid=1
+        and c.IsValid=1
+    </select>
+
+    <!--CBC业务库调整分值明细 不分组-->
+    <select id="getNormalRepaymentAdjustDetailsByGroupIds" resultType="com.rabbit.dto.ioscar.AccountRepaymentAdjustUserScore">
+        select
+        a.id,e.UserId,e.UserName,e.AssessGroupId as groupId,e.AssessGroupName groupName,e.AssessUnitId unitId,e.AssessUnitName unitName,
+        d.CategoryType2 as internal_assess_type,
+        f.CustomerName as customer_name,
+        f.ProvinceName as province_name,
+        d.CategoryType10 as account_age,
+        service.`Name` as service_name,
+        d.CategoryType3 as product_type,
+        f.OutDate as entrust_date,
+        c.RepayRemark repayRemark,(a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate as adjustScore
+        from
+        T_RepaymentAdjustRecord a
+        join T_AccountRepayment c on a.RepaymentId = c.Id
+        join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+        join T_AccountCategory d on c.AccountId= d.AccountId
+        join T_Account f on f.id = c.AccountId
+        join `Customer.Service.Db`.TServiceType service ON service.Id = f.ServiceId
+        where
+        a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+        and d.CategoryType2 in ('工行', '光大', '广发', '建行', '交行', '农行', '平安', '浦发', '其他银行', '兴业', '银行零售', '招行', '中信', '中行')
+        and c.RepayTypeId = 1
+        and a.AdjustReasonTypeId!=8
+        <if test="groupIds!=null and groupIds.size>0" >
+            AND e.AssessGroupId IN
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.UserId NOT IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and a.IsValid=1
+        and c.IsValid=1
+    </select>
+
+    <!--CBE业务库调整分值明细 不分组-->
+    <select id="getNormalCbeRepaymentAdjustDetails" resultType="com.rabbit.dto.ioscar.AccountRepaymentAdjustUserScore">
+        select
+        a.id,e.UserId,e.UserName,e.AssessGroupId as groupId,e.AssessGroupName groupName,e.AssessUnitId unitId,e.AssessUnitName unitName,
+        d.CategoryType2 as internal_assess_type,
+        f.CustomerName as customer_name,
+        f.ProvinceName as province_name,
+        d.CategoryType10 as account_age,
+        service.`Name` as service_name,
+        d.CategoryType3 as product_type,
+        f.OutDate as entrust_date,
+        c.RepayRemark repayRemark,(a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate as adjustScore
+        from
+        T_RepaymentAdjustRecord a
+        join T_AccountRepayment c on a.RepaymentId = c.Id
+        join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+        join T_AccountCategory d on c.AccountId= d.AccountId
+        join T_Account f on f.id = c.AccountId
+        join `Customer.Service.Db`.TServiceType service ON service.Id = f.ServiceId
+        where
+        a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+        and d.CategoryType2 in ('微众','持牌消金','车贷','汽车金融','京东','新项目','度小满','平安汽融')
+        and c.RepayTypeId = 1
+        and a.AdjustReasonTypeId!=8
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.UserId IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and a.AdjustTypeId in (1,2,3)
+        and a.IsValid=1
+        and c.IsValid=1
+    </select>
+    <!--CBE业务库调整分值明细 根据分组查询-->
+    <select id="getNormalCbeRepaymentAdjustDetailsByGroupIds" resultType="com.rabbit.dto.ioscar.AccountRepaymentAdjustUserScore">
+        select
+        a.id,e.UserId,e.UserName,e.AssessGroupId as groupId,e.AssessGroupName groupName,e.AssessUnitId unitId,e.AssessUnitName unitName,
+        d.CategoryType2 as internal_assess_type,
+        f.CustomerName as customer_name,
+        f.ProvinceName as province_name,
+        d.CategoryType10 as account_age,
+        service.`Name` as service_name,
+        d.CategoryType3 as product_type,
+        f.OutDate as entrust_date,
+        c.RepayRemark repayRemark,(a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate as adjustScore
+        from
+        T_RepaymentAdjustRecord a
+        join T_AccountRepayment c on a.RepaymentId = c.Id
+        join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+        join T_AccountCategory d on c.AccountId= d.AccountId
+        join T_Account f on f.id = c.AccountId
+        join `Customer.Service.Db`.TServiceType service ON service.Id = f.ServiceId
+        where
+        a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+        and d.CategoryType2 in ('微众','持牌消金','车贷','汽车金融','京东','新项目','度小满','平安汽融')
+        and c.RepayTypeId = 1
+        and a.AdjustReasonTypeId!=8
+        <if test="groupIds!=null and groupIds.size>0" >
+            AND e.AssessGroupId IN
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.UserId NOT IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and a.IsValid=1
+        and c.IsValid=1
+    </select>
+
+
+    <!--业务库CBE还款调整分值-->
+    <select id="getCBENormalAdjustTotalScore" resultType="java.math.BigDecimal">
+        select
+            sum((a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate) as totalScore
+        from
+            T_RepaymentAdjustRecord a
+                join T_AccountRepayment c on a.RepaymentId = c.Id
+                join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+                join T_AccountCategory d on c.AccountId= d.AccountId
+        WHERE d.CategoryType2 in ('微众','持牌消金','车贷','汽车金融','京东','新项目','度小满','平安汽融')
+          AND a.AdjustToYear=#{year} and a.AdjustToMonth=#{month} and a.IsValid=1
+    </select>
+
+
+    <!--业务库CBC还款调整分值明细-->
+    <select id="getCBCNormalAdjustScoreDetail" resultType="com.rabbit.dto.ioscar.BusinessScoreDto">
+        select
+            e.UserId,
+            sum((a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate) as sumAdjustSum
+        from
+            T_RepaymentAdjustRecord a
+            join T_AccountRepayment c on a.RepaymentId = c.Id
+            join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+            join T_AccountCategory d on c.AccountId= d.AccountId
+        where
+            a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+            and  d.CategoryType2 in ('工行', '光大', '广发', '建行', '交行', '农行', '平安', '浦发', '其他银行', '兴业', '银行零售', '招行', '中信', '中行')
+            and c.RepayTypeId = 1
+            and a.AdjustReasonTypeId!=8
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.UserId IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+            and a.IsValid=1
+            and c.IsValid=1
+            and a.AdjustTypeId=1
+        group by e.UserId;
+    </select>
+
+
+    <!--业务库CBE还款调整分值明细-->
+    <select id="getCBENormalAdjustScoreDetail" resultType="com.rabbit.dto.ioscar.BusinessScoreDto">
+        select
+               e.UserId,
+            sum((a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate) as sumAdjustSum
+        from
+            T_RepaymentAdjustRecord a
+                join T_AccountRepayment c on a.RepaymentId = c.Id
+                join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+                join T_AccountCategory d on c.AccountId= d.AccountId
+        where a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+            and d.CategoryType2 in ('微众','持牌消金','车贷','汽车金融','平安汽融','度小满','京东','新项目')
+            and c.RepayTypeId = 1
+            and a.AdjustReasonTypeId!=8
+        <if test="userIds!=null and userIds.size>0" >
+            AND e.UserId IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+            and  a.IsValid=1
+            and c.IsValid=1
+            and a.AdjustTypeId=1
+        group by e.UserId;
+    </select>
+
+
+    <!--业务库CBE还款调整分值明细-->
+    <select id="getCBEUserAdjustScoreDetail" resultType="com.rabbit.dto.ioscar.V3UserAdjustScoreDto">
+        select
+        c.addTime,
+        e.AssessGroupId as groupId,
+        DATE_FORMAT(c.AddTime,'%Y-%m') yearMonth,
+        SUM((a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate) AS totalScore
+        from
+        T_RepaymentAdjustRecord a
+        join T_AccountRepayment c on a.RepaymentId = c.Id
+        join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+        join T_AccountCategory d on c.AccountId= d.AccountId
+        where a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+        and d.CategoryType2 in ('微众','持牌消金','车贷','汽车金融','平安汽融','度小满','京东','新项目')
+        and c.RepayTypeId = 1
+        and a.AdjustReasonTypeId!=8
+        and  a.IsValid=1 and c.IsValid=1
+<!--        <if test="groupIds!=null and groupIds.size>0" >-->
+<!--            AND e.AssessGroupId IN-->
+<!--            <foreach collection="groupIds" item="item" open="(" separator="," close=")">-->
+<!--                #{item}-->
+<!--            </foreach>-->
+<!--        </if>-->
+        GROUP BY e.AssessGroupId,DATE_FORMAT( c.AddTime, '%Y-%m' )
+    </select>
+
+
+
+    <!--业务库CBE还款调整分值明细-->
+    <select id="getCBEUserAdjustScoreDetailCount" resultType="java.lang.Integer">
+        select
+            COUNT(1)
+        from
+            T_RepaymentAdjustRecord a
+                join T_AccountRepayment c on a.RepaymentId = c.Id
+                join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+                join T_AccountCategory d on c.AccountId= d.AccountId
+        where a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+          and d.CategoryType2 in ('微众','持牌消金','车贷','汽车金融','平安汽融','度小满','京东','新项目')
+          and c.RepayTypeId = 1
+          and a.AdjustReasonTypeId!=8
+        and  a.IsValid=1 and c.IsValid=1;
+    </select>
+
+    <!--业务库CBE还款调整分值明细 经理-->
+    <select id="getCBEUserManagerAdjustScoreDetail" resultType="com.rabbit.dto.ioscar.V3UserManagerAdjustScoreDto">
+        select
+            a.id,
+            e.UserId as userId,
+            e.UserName,
+            e.AssessGroupId as groupId,
+            e.AssessGroupName groupName,
+            e.AssessUnitId unitId,
+            e.AssessUnitName unitName,
+            c.RepayRemark repayRemark,
+            c.addTime,
+            e.AssessGroupId as groupId,
+            d.CategoryType2 as internal_assess_type,
+            f.CustomerName as customer_name,
+            f.ProvinceName as province_name,
+            d.CategoryType10 as account_age,
+            service.`Name` as service_name,
+            d.CategoryType3 as product_type,
+            f.OutDate as entrust_date,
+            DATE_FORMAT(c.AddTime,'%Y-%m') yearMonth,
+            (a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate as totalScore
+        from
+            T_RepaymentAdjustRecord a
+            join T_AccountRepayment c on a.RepaymentId = c.Id
+            join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+            join T_AccountCategory d on c.AccountId= d.AccountId
+            join T_Account f on f.id = c.AccountId
+            join `Customer.Service.Db`.TServiceType service ON service.Id = f.ServiceId
+        where a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+            and d.CategoryType2 in ('微众','持牌消金','车贷','汽车金融','平安汽融','度小满','京东','新项目')
+            and c.RepayTypeId = 1
+            and a.AdjustReasonTypeId!=8
+            and  a.IsValid=1 and c.IsValid=1;
+    </select>
+
+
+    <!--业务库CBC还款调整分值明细 经理-->
+    <select id="getCBCUserManagerAdjustScoreDetail" resultType="com.rabbit.dto.ioscar.V3UserManagerAdjustScoreDto">
+        select
+            a.id,
+            e.UserId as userId,
+            e.UserName,
+            e.AssessGroupId as groupId,
+            e.AssessGroupName groupName,
+            e.AssessUnitId unitId,
+            e.AssessUnitName unitName,
+            c.RepayRemark repayRemark,
+            c.addTime,
+            e.AssessGroupId as groupId,
+            d.CategoryType2 as internal_assess_type,
+            f.CustomerName as customer_name,
+            f.ProvinceName as province_name,
+            d.CategoryType10 as account_age,
+            service.`Name` as service_name,
+            d.CategoryType3 as product_type,
+            f.OutDate as entrust_date,
+            DATE_FORMAT(c.AddTime,'%Y-%m') yearMonth,
+            (a.FeeRate * a.AdjustAmount + a.AdjustScore) * e.UserRepayRate as totalScore
+        from
+            T_RepaymentAdjustRecord a
+                join T_AccountRepayment c on a.RepaymentId = c.Id
+                join T_AccountRepaymentResult e on c.Id=e.RepaymentId
+                join T_AccountCategory d on c.AccountId= d.AccountId
+                join T_Account f on f.id = c.AccountId
+                join `Customer.Service.Db`.TServiceType service ON service.Id = f.ServiceId
+        where a.AdjustToYear=#{year} and a.AdjustToMonth=#{month}
+          and d.CategoryType2 in ('工行', '光大', '广发', '建行', '交行', '农行', '平安', '浦发', '其他银行', '兴业', '银行零售', '招行', '中信', '中行')
+          and c.RepayTypeId = 1
+          and a.AdjustReasonTypeId!=8
+          and a.AdjustTypeId in (1,2,3)
+        and  a.IsValid=1 and c.IsValid=1;
+    </select>
+
+</mapper>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.PerfVisitUserWorkCapacityMapper">
+<!--
+    <resultMap id="BaseResultMap" type="com.icbf.assess.model.perf.PerfVisitUserWorkCapacity">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="visitUserId" column="visit_user_id" jdbcType="BIGINT"/>
+            <result property="updateYear" column="update_year" jdbcType="SMALLINT"/>
+            <result property="updateMonth" column="update_month" jdbcType="SMALLINT"/>
+            <result property="monthTargetCount" column="month_target_count" jdbcType="INTEGER"/>
+            <result property="monthVisitCount" column="month_visit_count" jdbcType="INTEGER"/>
+            <result property="monthRepayScore" column="month_repay_score" jdbcType="DOUBLE"/>
+            <result property="monthValidContactCount" column="month_valid_contact_count" jdbcType="INTEGER"/>
+            <result property="monthContactCount" column="month_contact_count" jdbcType="INTEGER"/>
+            <result property="monthRepayAmount" column="month_repay_amount" jdbcType="DECIMAL"/>
+            <result property="createdTime" column="created_time" jdbcType="TIMESTAMP"/>
+            <result property="updatedTime" column="updated_time" jdbcType="TIMESTAMP"/>
+            <result property="createdUserId" column="created_user_id" jdbcType="BIGINT"/>
+            <result property="updatedUserId" column="updated_user_id" jdbcType="BIGINT"/>
+            <result property="deleted" column="deleted" jdbcType="TINYINT"/>
+            <result property="version" column="version" jdbcType="INTEGER"/>
+            <result property="source" column="source" jdbcType="TINYINT"/>
+            <result property="syncTime" column="sync_time" jdbcType="TIMESTAMP"/>
+    </resultMap>-->
+
+    <sql id="Base_Column_List">
+        id,visit_user_id,update_year,
+        update_month,month_target_count,month_visit_count,
+        month_repay_score,month_valid_contact_count,month_contact_count,
+        month_repay_amount,created_time,updated_time,
+        created_user_id,updated_user_id,deleted,
+        version,source,sync_time
+    </sql>
+    <select id="totalCount" resultType="java.lang.Long">
+        SELECT count(*) FROM perf_visit_user_work_capacity a
+        JOIN assess_seal_user b ON a.visit_user_id = b.user_id and a.update_year = b.assess_year and a.update_month = b.assess_month
+        WHERE a.update_year = #{bo.assessYear} AND a.update_month = #{bo.assessMonth}
+        <if test="bo.unitIds != null and bo.unitIds.size() > 0">
+            AND b.unit_id in
+            <foreach collection="bo.unitIds" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND a.deleted = 0
+    </select>
+</mapper>

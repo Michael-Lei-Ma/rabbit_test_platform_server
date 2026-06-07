@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.JobMapper">
+
+    <resultMap type="com.rabbit.model.Job" id="JobResult">
+        <id property="jobId" column="job_id"/>
+        <result property="xxlJobId" column="xxl_job_id"/>
+        <result property="jobName" column="job_name"/>
+        <result property="jobGroup" column="job_group"/>
+        <result property="jobType" column="job_type"/>
+        <result property="methodName" column="method_name"/>
+        <result property="methodParams" column="method_params"/>
+        <result property="cronExpression" column="cron_expression"/>
+        <result property="misfirePolicy" column="misfire_policy"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="projectId" column="project_id"/>
+    </resultMap>
+
+    <sql id="selectJobVo">
+        select
+            job_id,
+            xxl_job_id,
+            job_name,
+            job_group,
+            job_type,
+            project_id,
+            method_name,
+            method_params,
+            cron_expression,
+            misfire_policy,
+            status,
+            create_by,
+            create_time,
+            remark
+        from sys_job
+    </sql>
+
+    <select id="selectJobList" parameterType="com.rabbit.model.Job" resultMap="JobResult">
+        <include refid="selectJobVo"/>
+        <where>
+            <if test="jobName != null and jobName != ''">
+                AND job_name like concat('%', #{jobName}, '%')
+            </if>
+            <if test="jobType != null ">
+                AND job_type = #{jobType}
+            </if>
+            <if test="projectId != null">
+                AND project_id = #{projectId,jdbcType=BIGINT}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="methodName != null and methodName != ''">
+                AND method_name like concat('%', #{methodName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectJobListByProjects" parameterType="java.util.List" resultMap="JobResult">
+        <include refid="selectJobVo"/>
+        <where>
+            1=1
+            <if test="projectIds != null and projectIds.size() > 0">
+                and project_id in
+                <foreach item="item" collection="projectIds" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="jobType != null ">
+                AND job_type = #{jobType}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectCustomJobList" resultType="com.rabbit.dto.JobDto">
+        <include refid="selectJobVo"/>
+        <where>
+            job_type not IN (0)
+            <if test="jobGroup != null and jobGroup != ''">
+                AND job_group like concat('%', #{jobGroup}, '%')
+            </if>
+            <if test="jobType != null ">
+                AND job_type = #{jobType}
+            </if>
+            <if test="projectId != null">
+                AND project_id = #{projectId,jdbcType=BIGINT}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="methodName != null and methodName != ''">
+                AND method_name like concat('%', #{methodName}, '%')
+            </if>
+        </where>
+        order by job_id desc
+    </select>
+
+    <select id="selectJobAll" resultMap="JobResult">
+        <include refid="selectJobVo"/>
+    </select>
+
+    <select id="selectJobById"  parameterType="java.lang.Long" resultType="com.rabbit.dto.JobDto">
+        <include refid="selectJobVo"/>
+        where job_id = #{jobId}
+    </select>
+
+    <delete id="deleteJobById"  parameterType="java.lang.Long">
+        delete from sys_job
+        where job_id = #{jobId}
+    </delete>
+
+    <delete id="deleteJobByIds"  parameterType="java.util.List">
+        delete from sys_job where job_id in
+        <foreach collection="array" item="jobId" open="(" separator="," close=")">
+            #{jobId}
+        </foreach>
+    </delete>
+
+    <update id="updateJob" parameterType="com.rabbit.model.Job">
+        update sys_job
+        <set>
+            <if test="xxlJobId != null">xxl_job_id=#{xxlJobId,jdbcType=BIGINT} ,</if>
+            <if test="jobName != null and jobName != ''">job_name = #{jobName},</if>
+            <if test="jobGroup != null and jobGroup != ''">job_group = #{jobGroup},</if>
+            <if test="projectId != null">project_id=#{projectId,jdbcType=BIGINT} ,</if>
+            <if test="jobType != null">job_type = #{jobType},</if>
+            <if test="methodName != null and methodName != ''">method_name = #{methodName},</if>
+            <if test="methodParams != null">method_params = #{methodParams},</if>
+            <if test="cronExpression != null and cronExpression != ''">cron_expression = #{cronExpression},</if>
+            <if test="misfirePolicy != null and misfirePolicy != ''">misfire_policy = #{misfirePolicy},</if>
+            <if test="status !=null">status = #{status},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where job_id = #{jobId}
+    </update>
+
+    <insert id="insertJob" parameterType="com.rabbit.model.Job" useGeneratedKeys="true" keyProperty="jobId">
+        insert into sys_job(
+        <if test="jobId != null and jobId != 0">job_id,</if>
+        <if test="xxlJobId != null">xxl_job_id,</if>
+        <if test="jobName != null and jobName != ''">job_name,</if>
+        <if test="jobType != null">job_type,</if>
+        <if test="projectId != null">project_id,</if>
+        <if test="jobGroup != null and jobGroup != ''">job_group,</if>
+        <if test="methodName != null and methodName != ''">method_name,</if>
+        <if test="methodParams != null and methodParams != ''">method_params,</if>
+        <if test="cronExpression != null and cronExpression != ''">cron_expression,</if>
+        <if test="misfirePolicy != null and misfirePolicy != ''">misfire_policy,</if>
+        <if test="status != null and status != ''">status,</if>
+        <if test="remark != null and remark != ''">remark,</if>
+        <if test="createBy != null and createBy != ''">create_by,</if>
+        create_time
+        )values(
+        <if test="jobId != null and jobId != 0">#{jobId},</if>
+        <if test="xxlJobId != null and xxlJobId != 0">#{xxlJobId},</if>
+        <if test="jobName != null and jobName != ''">#{jobName},</if>
+        <if test="jobType != null">#{jobType},</if>
+        <if test="projectId != null">#{projectId,jdbcType=BIGINT} ,</if>
+        <if test="jobGroup != null and jobGroup != ''">#{jobGroup},</if>
+        <if test="methodName != null and methodName != ''">#{methodName},</if>
+        <if test="methodParams != null and methodParams != ''">#{methodParams},</if>
+        <if test="cronExpression != null and cronExpression != ''">#{cronExpression},</if>
+        <if test="misfirePolicy != null and misfirePolicy != ''">#{misfirePolicy},</if>
+        <if test="status != null and status != ''">#{status},</if>
+        <if test="remark != null and remark != ''">#{remark},</if>
+        <if test="createBy != null and createBy != ''">#{createBy},</if>
+        sysdate()
+        )
+    </insert>
+    <select id="selectJobByXxlId"  parameterType="java.lang.Long" resultType="com.rabbit.dto.JobDto">
+        <include refid="selectJobVo"/>
+        where xxl_job_id = #{xxlJobId}
+    </select>
+
+</mapper> 

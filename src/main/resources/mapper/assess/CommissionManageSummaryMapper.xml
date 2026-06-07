@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.CommissionManageSummaryMapper">
+
+    <resultMap id="BaseResultMap" type="com.rabbit.dto.asses.CommissionManageSummaryDto">
+            <result property="unitId" column="unit_id" jdbcType="BIGINT"/>
+            <result property="unitName" column="unit_name" jdbcType="VARCHAR"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+            <result property="obversionScore" column="obversion_score" jdbcType="DECIMAL"/>
+            <result property="obversionAdjustScore" column="obversion_adjust_score" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        unit_id,unit_name,user_id,user_name,unit_name,obversion_score,obversion_adjust_score
+    </sql>
+
+    <select id="selectUserScoreByAssesDate" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"></include>
+        from commission_manage_summary
+        where 1=1
+        <if test="assessYear != null and assessYear != ''">
+            and assess_year = #{assessYear}
+        </if>
+        <if test="assessMonth != null and assessMonth != ''">
+            and assess_month = #{assessMonth}
+        </if>
+        AND deleted = 0
+        <if test="userIds != null and userIds.size > 0">
+            AND user_id IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        ORDER BY
+        unit_id
+    </select>
+</mapper>

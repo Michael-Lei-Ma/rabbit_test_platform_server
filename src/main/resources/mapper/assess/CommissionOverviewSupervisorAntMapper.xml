@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.CommissionOverviewSupervisorAntMapper">
+    <resultMap id="BaseResultMap" type="com.rabbit.dto.asses.CommissionOverviewSupervisorDto">
+            <result property="unitId" column="unit_id" jdbcType="BIGINT"/>
+            <result property="unitName" column="unit_name" jdbcType="VARCHAR"/>
+            <result property="groupId" column="group_id" jdbcType="BIGINT"/>
+            <result property="groupName" column="group_name" jdbcType="VARCHAR"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+            <result property="userCode" column="user_code" jdbcType="VARCHAR"/>
+            <result property="individualTelScore" column="individual_tel_score" jdbcType="DECIMAL"/>
+            <result property="individualAdjustScore" column="individual_adjust_score" jdbcType="DECIMAL"/>
+            <result property="teamTelScore" column="team_tel_score" jdbcType="DECIMAL"/>
+            <result property="teamAdjustScore" column="team_adjust_score" jdbcType="DECIMAL"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        unit_id,unit_name,group_id,group_name,user_id,user_name,user_code,individual_tel_score,individual_adjust_score,team_tel_score,team_adjust_score
+    </sql>
+
+    <select id="selectUserScoreByAssesDate" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"></include>
+        from commission_overview_supervisor_ant
+        where 1=1
+        <if test="assessYear != null and assessYear != ''">
+            and assess_year = #{assessYear}
+        </if>
+        <if test="assessMonth != null and assessMonth != ''">
+            and assess_month = #{assessMonth}
+        </if>
+        AND deleted = 0
+        <if test="userIds != null and userIds.size > 0">
+            AND user_id IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        ORDER BY
+        unit_id,
+        group_id;
+    </select>
+</mapper>

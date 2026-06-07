@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.AssessUserCountFeeRateMapper">
+    <sql id="Base_Column_List">
+        id,customer_name,province_name,
+        task_type_name,service_name,pro_type_name,begin_out_date,end_out_date,fee_rate,hand_name,if_contain_begin,if_contain_end,
+        remarks,is_valid,created_user_id,created_time,updated_user_id,updated_time,deleted,version
+    </sql>
+    <!--查询折算比例-->
+    <select id="selectList" resultType="com.rabbit.dto.asses.UserCountFeeRateDto">
+        select
+        <include refid="Base_Column_List" />
+        from perf_user_count_fee_rate
+        where is_valid = 1
+        and deleted = 0;
+    </select>
+</mapper>

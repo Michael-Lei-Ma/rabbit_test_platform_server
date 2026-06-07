@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.TCoverageCodeDiffMapper">
+  <resultMap id="BaseResultMap" type="com.rabbit.model.TCoverageCodeDiff">
+    <!--@mbg.generated-->
+    <!--@Table t_api-->
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="env_id" jdbcType="BIGINT" property="envId"/>
+    <result column="server_name" jdbcType="VARCHAR" property="serverName"/>
+    <result column="git_url" jdbcType="VARCHAR" property="gitUrl"/>
+    <result column="base_version" jdbcType="VARCHAR" property="baseVersion"/>
+    <result column="now_version" jdbcType="VARCHAR" property="nowVersion"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    id,env_id,`server_name`, git_url, base_version, now_version, create_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    <!--@mbg.generated-->
+    select
+    <include refid="Base_Column_List"/>
+    from t_coverage_code_diff
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    <!--@mbg.generated-->
+    delete from t_coverage_code_diff
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.TCoverageCodeDiff" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+    insert into t_coverage_code_diff (env_id,`server_name`, git_url, base_version, now_version, create_time)
+    values (#{envId,jdbcType=BIGINT},#{serverName,jdbcType=VARCHAR}, #{gitUrl,jdbcType=VARCHAR},#{baseVersion,jdbcType=VARCHAR},#{nowVersion,jdbcType=VARCHAR},
+    #{createTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.TCoverageCodeDiff" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+    insert into t_coverage_code_diff
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="envId != null and envId != ''">
+        `env_id`,
+      </if>
+      <if test="serverName != null and serverName != ''">
+        `server_name`,
+      </if>
+      <if test="gitUrl != null and gitUrl != ''">
+        git_url,
+      </if>
+      <if test="baseVersion != null and baseVersion != ''">
+        base_version,
+      </if>
+      <if test="nowVersion != null and nowVersion != ''">
+        now_version,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="envId != null and envId != ''">
+        #{envId,jdbcType=BIGINT},
+      </if>
+      <if test="serverName != null and serverName != ''">
+        #{serverName,jdbcType=VARCHAR},
+      </if>
+      <if test="gitUrl != null and gitUrl != ''">
+        #{gitUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="baseVersion != null and baseVersion != ''">
+        #{baseVersion,jdbcType=VARCHAR},
+      </if>
+      <if test="nowVersion != null and nowVersion != ''">
+        #{nowVersion,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.rabbit.model.TCoverageCodeDiff">
+    <!--@mbg.generated-->
+    update t_coverage_code_diff
+    <set>
+      <if test="envId != null and envId != ''">
+        env_id = #{envId,jdbcType=VARCHAR},
+      </if>
+      <if test="serverName != null and serverName != ''">
+        server_name = #{serverName,jdbcType=VARCHAR},
+      </if>
+      <if test="gitUrl != null and gitUrl != ''">
+        git_url = #{gitUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="baseVersion != null and baseVersion != ''">
+        base_version = #{baseVersion,jdbcType=VARCHAR},
+      </if>
+      <if test="nowVersion != null and nowVersion != ''">
+        now_version = #{nowVersion,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="findByAll" resultMap="BaseResultMap">
+    select
+    id, env_id,`server_name`, git_url, base_version, now_version, create_time
+    from t_coverage_code_diff
+    <where>
+      1=1
+      <if test="envId != null">
+        and env_id = #{envId,jdbcType=BIGINT}
+      </if>
+      <if test="serverName != null and serverName != ''">
+        and server_name like concat('%', #{serverName}, '%')
+      </if>
+    </where>
+  </select>
+
+</mapper>

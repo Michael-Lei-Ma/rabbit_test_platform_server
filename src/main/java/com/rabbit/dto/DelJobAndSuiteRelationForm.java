@@ -1,0 +1,17 @@
+package com.rabbit.dto;
+
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import javax.validation.constraints.NotNull;
+
+@Data
+public class DelJobAndSuiteRelationForm {
+    @NotNull
+    @ApiModelProperty(value = "任务类型",required = true)
+    private Integer jobType;
+
+    @NotNull
+    @ApiModelProperty(value = "关联id",required = true)
+    private Long id;
+}

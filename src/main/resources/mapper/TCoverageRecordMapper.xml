@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.TCoverageRecordMapper">
+  <resultMap id="BaseResultMap" type="com.rabbit.model.TCoverageRecord">
+    <!--@mbg.generated-->
+    <!--@Table t_api-->
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="env_id" jdbcType="BIGINT" property="envId"/>
+    <result column="server_name" jdbcType="VARCHAR" property="serverName"/>
+    <result column="change_status" jdbcType="INTEGER" property="changeStatus"/>
+    <result column="change_report" jdbcType="VARCHAR" property="changeReport"/>
+    <result column="change_create_time" jdbcType="TIMESTAMP" property="changeCreateTime"/>
+    <result column="all_status" jdbcType="VARCHAR" property="allStatus"/>
+    <result column="all_report" jdbcType="TIMESTAMP" property="allReport"/>
+    <result column="all_create_time" jdbcType="VARCHAR" property="allCreateTime"/>
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    id,env_id, `server_name`, change_status, change_report, change_create_time,all_status, all_report, all_create_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    <!--@mbg.generated-->
+    select
+    <include refid="Base_Column_List"/>
+    from T_coverage_record
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    <!--@mbg.generated-->
+    delete from T_coverage_record
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.TEnv" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+    insert into T_coverage_record (env_id,`server_name`, change_status, change_report, change_create_time,all_status, all_report, all_create_time)
+    values (#{envId,jdbcType=BIGINT},#{serverName,jdbcType=VARCHAR}, #{changeStatus,jdbcType=INTEGER},#{changeReport,jdbcType=VARCHAR},#{changeCreateTime,jdbcType=TIMESTAMP},
+    #{allStatus,jdbcType=INTEGER},#{allReport,jdbcType=VARCHAR},#{allCreateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.TCoverageRecord" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+    insert into t_coverage_record
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="envId != null and envId != ''">
+        `env_id`,
+      </if>
+      <if test="serverName != null and serverName != ''">
+        `server_name`,
+      </if>
+      <if test="changeStatus != null and changeStatus != ''">
+        change_status,
+      </if>
+      <if test="changeReport != null and changeReport != ''">
+        change_report,
+      </if>
+      <if test="changeCreateTime != null">
+        change_create_time,
+      </if>
+      <if test="allStatus != null and allStatus != ''">
+        all_status,
+      </if>
+      <if test="allReport != null and allReport != ''">
+        all_report,
+      </if>
+      <if test="allCreateTime != null">
+        all_create_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="envId != null and envId != ''">
+        #{envId,jdbcType=BIGINT},
+      </if>
+      <if test="serverName != null and serverName != ''">
+        #{serverName,jdbcType=VARCHAR},
+      </if>
+      <if test="changeStatus != null and changeStatus != ''">
+        #{changeStatus,jdbcType=VARCHAR},
+      </if>
+      <if test="changeReport != null and changeReport != ''">
+        #{changeReport,jdbcType=VARCHAR},
+      </if>
+      <if test="changeCreateTime != null">
+        #{changeCreateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="allStatus != null and allStatus != ''">
+        #{allStatus,jdbcType=VARCHAR},
+      </if>
+      <if test="allReport != null and allReport != ''">
+        #{allReport,jdbcType=VARCHAR},
+      </if>
+      <if test="allCreateTime != null">
+        #{allCreateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.rabbit.model.TCoverageRecord">
+    <!--@mbg.generated-->
+    update t_coverage_record
+    <set>
+      <if test="envId != null and envId != ''">
+        env_id = #{envId,jdbcType=VARCHAR},
+      </if>
+      <if test="serverName != null and serverName != ''">
+        server_name = #{serverName,jdbcType=VARCHAR},
+      </if>
+      <if test="changeStatus != null and changeStatus != ''">
+        change_status = #{changeStatus,jdbcType=VARCHAR},
+      </if>
+      <if test="changeReport != null and changeReport != ''">
+        change_report = #{changeReport,jdbcType=VARCHAR},
+      </if>
+      <if test="changeCreateTime != null">
+        change_create_time = #{changeCreateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="allStatus != null and allStatus != ''">
+        all_status = #{allStatus,jdbcType=VARCHAR},
+      </if>
+      <if test="allReport != null and allReport != ''">
+        all_report = #{allReport,jdbcType=VARCHAR},
+      </if>
+      <if test="allCreateTime != null">
+        all_create_time = #{allCreateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="findByAll" resultMap="BaseResultMap">
+    select
+    id, env_id, server_name, change_status, change_report, change_create_time,all_status, all_report, all_create_time
+    from t_coverage_record
+    <where>
+        1=1
+      <if test="envId != null">
+       and env_id = #{envId,jdbcType=BIGINT}
+      </if>
+      <if test="serverName != null and serverName != ''">
+       and server_name like concat('%', #{serverName}, '%')
+      </if>
+    </where>
+    order by id desc
+  </select>
+
+</mapper>

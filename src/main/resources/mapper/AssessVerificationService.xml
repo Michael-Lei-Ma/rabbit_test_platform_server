@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.TResultMsgMapper">
+    <resultMap id="BaseResultMap" type="com.rabbit.model.TResultMsg">
+        <!--@mbg.generated-->
+        <!--@Table t_suite_ui-->
+        <id column="id" jdbcType="BIGINT" property="id" />
+        <result column="msg" jdbcType="VARCHAR" property="msg" />
+        <result column="msg_type" jdbcType="BIGINT" property="msgType" />
+<!--        env_vars = #{envVars,jdbcType=LONGVARCHAR,typeHandler=com.rabbit.typehandler.GlobalVarListTypeHandler},-->
+        <result column="create_time" jdbcType="BIGINT" property="createTime" />
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id, msg, msg_type, create_time
+    </sql>
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        <!--@mbg.generated-->
+        select
+        <include refid="Base_Column_List" />
+        from t_result_msg
+        where id = #{id,jdbcType=BIGINT}
+    </select>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.TResultMsg" useGeneratedKeys="true">
+        <!--@mbg.generated-->
+        insert into t_result_msg
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="msg != null">
+                msg,
+            </if>
+            <if test="msgType != null">
+                msg_type,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="msg != null">
+                #{msg,jdbcType=VARCHAR},
+            </if>
+            <if test="msgType != null">
+                #{msgType,jdbcType=BIGINT},
+            </if>
+            <if test="createTime != null">
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+</mapper>

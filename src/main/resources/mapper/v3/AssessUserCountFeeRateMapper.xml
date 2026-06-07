@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.rabbit.dao.v3.AssessComplianceByV3Mapper">
+    <!--<select id="getAssessComplianceByV3" resultType="com.icbf.assess.client.model.dto.syncv3.AssessComplianceByV3Dto">
+        <![CDATA[
+        SELECT
+            CrpYear ,
+                CrpMonth ,
+                RpUserId,
+                RpUserName,
+                au.EmployeeCode,
+                PunishmentRank,
+                EconomicPenalties,
+                IsResponsibility,
+                ViolationCategory,
+                CONCAT(Violations,'\n',ViolationFact) as description
+        FROM
+            `Assess.Db`.T_CbcCrpRecord cr
+                LEFT join `Assess.Db`.T_AssessUser au on cr.RpUserId = au.UserId and au.AssessYear = cr.CrpYear and au.AssessMonth = cr.CrpMonth and au.IsValid=1
+        WHERE
+            cr.IsValid = 1
+          AND CrpYear = #{assessYear}
+          AND CrpMonth = #{assessMonth}
+          AND EconomicPenalties > 0
+        ]]>
+    </select>-->
+</mapper>

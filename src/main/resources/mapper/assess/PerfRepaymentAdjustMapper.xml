@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.PerfRepaymentAdjustMapper">
+
+    <resultMap id="BaseResultMap" type="com.rabbit.dto.perf.PerfRepaymentAdjustDto">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <id property="source" column="source" jdbcType="TINYINT"/>
+        <result property="repaymentId" column="repayment_id" jdbcType="BIGINT"/>
+        <result property="included" column="included" jdbcType="TINYINT"/>
+        <result property="feeRate" column="fee_rate" jdbcType="DECIMAL"/>
+        <result property="adjustAmount" column="adjust_amount" jdbcType="DECIMAL"/>
+        <result property="adjustScore" column="adjust_score" jdbcType="DECIMAL"/>
+        <result property="totalScore" column="total_score" jdbcType="DECIMAL"/>
+        <result property="assessYear" column="assess_year" jdbcType="INTEGER"/>
+        <result property="assessMonth" column="assess_month" jdbcType="INTEGER"/>
+        <result property="adjustReasonTypeId" column="adjust_reason_type_id" jdbcType="BIGINT"/>
+        <result property="adjustType" column="adjust_type" jdbcType="TINYINT"/>
+        <result property="createdTime" column="created_time" jdbcType="TIMESTAMP"/>
+        <result property="syncTime" column="sync_time" jdbcType="TIMESTAMP"/>
+        <result property="deleted" column="deleted" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,source,repayment_id,
+        included,fee_rate,adjust_amount,
+        adjust_score,total_score,adjust_to_year,
+        adjust_to_month,group_id,adjust_reason_type_id,
+        adjust_type,created_time,sync_time,
+        deleted
+    </sql>
+
+    <select id="getNormalAdjustCount" resultType="java.lang.Integer">
+       SELECT COUNT(1) FROM perf_repayment_adjust
+       WHERE assess_year=#{year} AND assess_month=#{month}
+       AND deleted=0
+    </select>
+<!--CBC考核库调整分值-->
+    <select id="getNormalAdjustTotalScore" resultType="java.math.BigDecimal">
+        SELECT SUM(total_score) FROM perf_repayment_adjust
+        WHERE assess_year=#{year} AND assess_month=#{month}
+        AND deleted=0
+    </select>
+
+
+    <!--CBC考核库分值明细-->
+    <select id="getNormalAdjustRepayments" resultMap="BaseResultMap">
+        SELECT
+        a.id,b.repay_remark,b.unit_id,b.unit_name,
+        b.group_id,b.group_name,b.user_id,b.user_name,
+        b.account_id,b.province_name,b.city_name,b.customer_name,
+        b.service_name,b.currency_type_name,b.current_RMB_amount,
+        b.account_number,b.entrust_date,b.entrust_account_age,
+        b.account_age,b.customer_hand,b.internal_assess_type,
+        b.product_type,b.customer_area,b.collateral_type,
+        b.cus_payment_days,b.product_two_type,b.product_three_type,
+        b.special_mark,b.ask_amount,b.assess_year,b.assess_month,
+        (a.total_score * b.user_repay_rate) as total_score
+        FROM perf_repayment_adjust a
+        LEFT JOIN perf_repayment b ON a.repayment_id = b.id
+        WHERE a.assess_year=#{year} AND a.assess_month=#{month}
+        <if test="userIds != null and userIds.size >0">
+            AND b.user_id IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND a.deleted=0 and b.deleted=0
+    </select>
+
+    <!--CBC考核库分值明细-->
+    <select id="getNormalAdjustRepaymentsByGroupIds" resultMap="BaseResultMap">
+        SELECT
+        a.id,b.repay_remark,b.unit_id,b.unit_name,
+        b.group_id,b.group_name,b.user_id,b.user_name,
+        b.account_id,b.province_name,b.city_name,b.customer_name,
+        b.service_name,b.currency_type_name,b.current_RMB_amount,
+        b.account_number,b.entrust_date,b.entrust_account_age,
+        b.account_age,b.customer_hand,b.internal_assess_type,
+        b.product_type,b.customer_area,b.collateral_type,
+        b.cus_payment_days,b.product_two_type,b.product_three_type,
+        b.special_mark,b.ask_amount,b.assess_year,b.assess_month,
+        (a.total_score * b.user_repay_rate) as total_score
+        FROM perf_repayment_adjust a
+        LEFT JOIN perf_repayment b ON a.repayment_id = b.id
+        WHERE a.assess_year=#{year} AND a.assess_month=#{month}
+        <if test="groupIds != null and groupIds.size >0">
+            AND b.group_id IN
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds != null and userIds.size >0">
+            AND b.user_id NOT IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                {item}
+            </foreach>
+        </if>
+        AND a.deleted=0 and b.deleted=0
+    </select>
+
+
+    <!--CBC考核库分值明细-->
+    <select id="getNormalAdjustRepaymentsByGroup" resultType="com.rabbit.dto.ioscar.V3UserManagerAdjustScoreDto">
+        SELECT
+        a.id,b.repay_remark,b.unit_id,b.unit_name,
+        b.group_id,b.group_name,b.user_id,b.user_name,
+        b.account_id,b.province_name,b.city_name,b.customer_name,
+        b.service_name,b.currency_type_name,b.current_RMB_amount,
+        b.account_number,b.entrust_date,b.entrust_account_age,
+        b.account_age,b.customer_hand,b.internal_assess_type,
+        b.product_type,b.customer_area,b.collateral_type,
+        b.cus_payment_days,b.product_two_type,b.product_three_type,
+        b.special_mark,b.ask_amount,b.assess_year,b.assess_month,a.total_score
+        FROM perf_repayment_adjust a
+        LEFT JOIN perf_repayment b ON a.repayment_id = b.id
+        WHERE a.assess_year=#{year} AND a.assess_month=#{month}
+        AND a.deleted=0 and b.deleted=0
+    </select>
+
+</mapper>

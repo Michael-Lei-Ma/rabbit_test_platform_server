@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.PerfRepaymentAntMapper">
+
+    <resultMap id="BaseResultMap" type="com.rabbit.dto.perf.PerfRepaymentAntDto">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <id property="source" column="source" jdbcType="TINYINT"/>
+            <result property="debtorId" column="debtor_id" jdbcType="BIGINT"/>
+            <result property="currentOutAmount" column="current_out_amount" jdbcType="DECIMAL"/>
+            <result property="repayAmount" column="repay_amount" jdbcType="DECIMAL"/>
+            <result property="validAmount" column="valid_amount" jdbcType="DECIMAL"/>
+            <result property="repayTime" column="repay_time" jdbcType="TIMESTAMP"/>
+            <result property="feeRate" column="fee_rate" jdbcType="DECIMAL"/>
+            <result property="createdUserId" column="created_user_id" jdbcType="BIGINT"/>
+            <result property="givend" column="givend" jdbcType="TINYINT"/>
+            <result property="repayRemark" column="repay_remark" jdbcType="VARCHAR"/>
+            <result property="unitName" column="unit_name" jdbcType="VARCHAR"/>
+            <result property="unitId" column="unit_id" jdbcType="BIGINT"/>
+            <result property="groupName" column="group_name" jdbcType="VARCHAR"/>
+            <result property="groupId" column="group_id" jdbcType="BIGINT"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+            <result property="visited" column="visited" jdbcType="TINYINT"/>
+            <result property="visitRecordId" column="visit_record_id" jdbcType="BIGINT"/>
+            <result property="askCheckRecordId" column="ask_check_record_id" jdbcType="BIGINT"/>
+            <result property="visitRate" column="visit_rate" jdbcType="DECIMAL"/>
+            <result property="userRepayRate" column="user_repay_rate" jdbcType="DECIMAL"/>
+            <result property="remark" column="remark" jdbcType="VARCHAR"/>
+            <result property="debtorName" column="debtor_name" jdbcType="VARCHAR"/>
+            <result property="accountId" column="account_id" jdbcType="BIGINT"/>
+            <result property="entrustIdNumber" column="entrust_id_number" jdbcType="VARCHAR"/>
+            <result property="provinceId" column="province_id" jdbcType="BIGINT"/>
+            <result property="provinceName" column="province_name" jdbcType="VARCHAR"/>
+            <result property="cityId" column="city_id" jdbcType="BIGINT"/>
+            <result property="cityName" column="city_name" jdbcType="VARCHAR"/>
+            <result property="customerId" column="customer_id" jdbcType="BIGINT"/>
+            <result property="customerName" column="customer_name" jdbcType="VARCHAR"/>
+            <result property="serviceId" column="service_id" jdbcType="BIGINT"/>
+            <result property="serviceName" column="service_name" jdbcType="VARCHAR"/>
+            <result property="currencyTypeName" column="currency_type_name" jdbcType="VARCHAR"/>
+            <result property="currentRmbAmount" column="current_RMB_amount" jdbcType="DECIMAL"/>
+            <result property="accountNumber" column="account_number" jdbcType="VARCHAR"/>
+            <result property="entrustDate" column="entrust_date" jdbcType="TIMESTAMP"/>
+            <result property="entrustAccountAge" column="entrust_account_age" jdbcType="VARCHAR"/>
+            <result property="accountAge" column="account_age" jdbcType="VARCHAR"/>
+            <result property="customerHand" column="customer_hand" jdbcType="VARCHAR"/>
+            <result property="internalAssessType" column="internal_assess_type" jdbcType="VARCHAR"/>
+            <result property="productType" column="product_type" jdbcType="VARCHAR"/>
+            <result property="customerArea" column="customer_area" jdbcType="VARCHAR"/>
+            <result property="collateralType" column="collateral_type" jdbcType="VARCHAR"/>
+            <result property="cusPaymentDays" column="cus_payment_days" jdbcType="VARCHAR"/>
+            <result property="productTwoType" column="product_two_type" jdbcType="VARCHAR"/>
+            <result property="productThreeType" column="product_three_type" jdbcType="VARCHAR"/>
+            <result property="specialMark" column="special_mark" jdbcType="VARCHAR"/>
+            <result property="askAmount" column="ask_amount" jdbcType="DECIMAL"/>
+            <result property="telaskCreatedTime" column="telask_created_time" jdbcType="TIMESTAMP"/>
+            <result property="assessYear" column="assess_year" jdbcType="INTEGER"/>
+            <result property="assessMonth" column="assess_month" jdbcType="INTEGER"/>
+            <result property="assessed" column="assessed" jdbcType="TINYINT"/>
+            <result property="createdTime" column="created_time" jdbcType="TIMESTAMP"/>
+            <result property="syncTime" column="sync_time" jdbcType="TIMESTAMP"/>
+            <result property="deleted" column="deleted" jdbcType="TINYINT"/>
+            <result property="performanceAmount" column="performance_amount" jdbcType="DECIMAL"/>
+            <result property="creditAdjustment" column="credit_adjustment" jdbcType="TINYINT"/>
+            <result property="seatTypeId" column="seat_type_id" jdbcType="BIGINT"/>
+            <result property="accountUserId" column="account_user_id" jdbcType="BIGINT"/>
+            <result property="accountStatus" column="account_status" jdbcType="TINYINT"/>
+            <result property="settlementId" column="settlement_id" jdbcType="BIGINT"/>
+            <result property="userAssessed" column="user_assessed" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,source,debtor_id,
+        current_out_amount,repay_amount,valid_amount,
+        repay_time,fee_rate,created_user_id,
+        givend,repay_remark,unit_name,
+        unit_id,group_name,group_id,
+        user_id,user_name,visited,
+        visit_record_id,ask_check_record_id,visit_rate,
+        user_repay_rate,remark,debtor_name,
+        account_id,entrust_id_number,province_id,
+        province_name,city_id,city_name,
+        customer_id,customer_name,service_id,
+        service_name,currency_type_name,current_RMB_amount,
+        account_number,entrust_date,entrust_account_age,
+        account_age,customer_hand,internal_assess_type,
+        product_type,customer_area,collateral_type,
+        cus_payment_days,product_two_type,product_three_type,
+        special_mark,ask_amount,telask_created_time,
+        assess_year,assess_month,assessed,
+        created_time,sync_time,deleted,
+        performance_amount,credit_adjustment,seat_type_id,
+        account_user_id,account_status,settlement_id,
+        user_assessed
+    </sql>
+
+    <select id="getRepaymentCount" resultType="java.lang.Integer">
+        SELECT /*+ max_execution_time(1000000)*/ COUNT(1) FROM perf_repayment_ant
+        WHERE assess_year=#{year} AND assess_month=#{month}
+        AND deleted=0
+    </select>
+
+    <!--蚂蚁考核库分值-->
+    <select id="getRepayment" resultMap="BaseResultMap">
+        SELECT
+               SUM(valid_amount*fee_rate) sumValidScore, /*结佣分值*/
+               SUM(valid_amount*fee_rate*user_repay_rate*batch_score_rate) sumRepayScore/*电催分值*/
+        FROM perf_repayment_ant
+        WHERE assess_year=#{year} AND assess_month=#{month}
+          AND deleted=0
+    </select>
+
+
+    <!--ANT考核库分值明细-->
+    <select id="getNormalRepayments" resultType="com.rabbit.dto.perf.PerfRepaymentDto">
+        SELECT
+        id,repay_remark,unit_id,unit_name,
+        group_id,group_name,user_id,user_name,
+        account_id,province_name,
+        city_name,customer_name,
+        service_name,currency_type_name,
+        current_RMB_amount,account_number,entrust_date,
+        entrust_account_age,account_age,customer_hand,
+        internal_assess_type,product_type,customer_area,
+        collateral_type,cus_payment_days,product_two_type,
+        product_three_type,special_mark,ask_amount,
+        (valid_amount*fee_rate*user_repay_rate*batch_score_rate) sumRepayScore/*电催分值*/
+        FROM perf_repayment_ant
+        WHERE assess_year=#{year} AND assess_month=#{month}
+        and credit_adjustment = 0 and givend=0
+        <if test="userIds != null and userIds.size >0">
+            AND user_id IN
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND deleted=0
+    </select>
+
+
+    <!--蚂蚁考核库分值明细-->
+    <select id="getNormalRepaymentsByGroupIds" resultType="com.rabbit.dto.perf.PerfRepaymentDto">
+        SELECT
+        id,repay_remark,unit_id,unit_name,
+        group_id,group_name,user_id,user_name,
+        account_id,province_name,
+        city_name,customer_name,
+        service_name,currency_type_name,
+        current_RMB_amount,account_number,entrust_date,
+        entrust_account_age,account_age,customer_hand,
+        internal_assess_type,product_type,customer_area,
+        collateral_type,cus_payment_days,product_two_type,
+        product_three_type,special_mark,ask_amount,
+        (valid_amount*fee_rate*user_repay_rate*batch_score_rate) sumRepayScore,/*电催分值*/
+        (valid_amount*fee_rate) sumValidScore/*结佣分值*/
+        FROM perf_repayment_ant
+        WHERE assess_year=#{year} AND assess_month=#{month}
+        and credit_adjustment = 0 and givend=0
+        <if test="groupIds != null and groupIds.size > 0">
+            and group_id in
+            <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="userIds != null and userIds.size > 0">
+            and user_id not in
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND deleted=0
+    </select>
+    <!--蚂蚁考核库分值明细-->
+    <select id="selectRepaymentScore" resultType="com.rabbit.dto.perf.PerfRepaymentDto">
+        SELECT
+        prrl.old_user_id userId,CONCAT(SUM(pra.valid_amount * pra.fee_rate * pra.user_repay_rate),'') sumRepaymentScore
+        FROM perf_repayment_ant pra
+        left join perf_repayment_refresh_log prrl on prrl.repayment_id=pra.id and prrl.deleted=0
+        WHERE pra.assess_year=#{year} AND pra.assess_month=#{month}
+        and pra.givend = 0 and pra.credit_adjustment = 0
+        <if test="userIds != null and userIds.size > 0">
+            and prrl.old_user_id in
+            <foreach collection="userIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and prrl.user_id=-1
+        and pra.deleted = 0
+        group by prrl.old_user_id
+    </select>
+</mapper>

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.BAssessDiffDataMapper">
+    <resultMap id="BaseResultMap" type="com.rabbit.model.BAssessDiffData">
+        <!--@mbg.generated-->
+        <!--@Table t_client-->
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="repayment_id" jdbcType="BIGINT" property="repaymentId"/>
+        <result column="assess_year" jdbcType="VARCHAR" property="assessYear"/>
+        <result column="assess_month" jdbcType="VARCHAR" property="assessMonth"/>
+        <result column="business_id" jdbcType="INTEGER" property="businessId"/>
+        <result column="unit_id" jdbcType="BIGINT" property="unitId"/>
+        <result column="group_id" jdbcType="BIGINT" property="groupId"/>
+        <result column="user_id" jdbcType="BIGINT" property="userId"/>
+        <result column="bus_unit_name" jdbcType="VARCHAR" property="busUnitName"/>
+        <result column="assess_unit_name" jdbcType="VARCHAR" property="assessUnitName"/>
+        <result column="bus_group_name" jdbcType="VARCHAR" property="busGroupName"/>
+        <result column="assess_group_name" jdbcType="VARCHAR" property="assessGroupName"/>
+        <result column="bus_user_name" jdbcType="VARCHAR" property="busUserName"/>
+        <result column="assess_user_name" jdbcType="VARCHAR" property="assessUserName"/>
+        <result column="bus_repay_remark" jdbcType="VARCHAR" property="busRepayRemark"/>
+        <result column="assess_repay_remark" jdbcType="VARCHAR" property="assessRepayRemark"/>
+        <result column="bus_sum_repay_score" jdbcType="DECIMAL" property="busSumRepayScore"/>
+        <result column="assess_sum_repay_score" jdbcType="DECIMAL" property="assessSumRepayScore"/>
+        <result column="bus_sum_obversion_score" jdbcType="DECIMAL" property="busSumObversionScore"/>
+        <result column="assess_sum_obversion_score" jdbcType="DECIMAL" property="assessSumObversionScore"/>
+        <result column="bus_customer_name" jdbcType="VARCHAR" property="busCustomerName"/>
+        <result column="assess_customer_name" jdbcType="VARCHAR" property="assessCustomerName"/>
+        <result column="bus_province_name" jdbcType="VARCHAR" property="busProvinceName"/>
+        <result column="assess_province_name" jdbcType="VARCHAR" property="assessProvinceName"/>
+        <result column="bus_account_age" jdbcType="VARCHAR" property="busAccountAge"/>
+        <result column="assess_account_age" jdbcType="VARCHAR" property="assessAccountAge"/>
+        <result column="bus_internal_assess_type" jdbcType="VARCHAR" property="busInternalAssessType"/>
+        <result column="assess_internal_assess_type" jdbcType="VARCHAR" property="assessInternalAssessType"/>
+        <result column="bus_service_name" jdbcType="VARCHAR" property="busServiceName"/>
+        <result column="assess_service_name" jdbcType="VARCHAR" property="assessServiceName"/>
+        <result column="bus_product_type" jdbcType="VARCHAR" property="busProductType"/>
+        <result column="assess_product_type" jdbcType="VARCHAR" property="assessProductType"/>
+        <result column="bus_entrust_date" jdbcType="TIMESTAMP" property="busEntrustDate"/>
+        <result column="assess_entrust_date" jdbcType="TIMESTAMP" property="assessEntrustDate"/>
+
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id,assess_year, assess_month, business_id, repayment_id,unit_id,group_id,user_id, bus_unit_name, assess_unit_name,
+        bus_group_name, assess_group_name, bus_user_name,assess_user_name,bus_repay_remark,assess_repay_remark, bus_sum_repay_score,
+        assess_sum_repay_score,bus_sum_obversion_score,assess_sum_obversion_score,bus_customer_name,assess_customer_name,bus_province_name,assess_province_name,
+        bus_account_age,assess_account_age,bus_internal_assess_type,assess_internal_assess_type,bus_service_name,
+        assess_service_name,bus_product_type,assess_product_type,bus_entrust_date,assess_entrust_date,
+        assess_entrust_date,create_time
+    </sql>
+    <select id="selectAssessDiffData" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from b_assess_diff_data
+        <where>
+            1=1
+            <if test="assessYear != null and assessYear != ''">
+                and assess_year = #{assessYear}
+            </if>
+            <if test="assessMonth != null and assessMonth != ''">
+                and assess_month = #{assessMonth}
+            </if>
+            <if test="businessId != null and businessId != ''">
+                and business_id = #{businessId}
+            </if>
+            <if test="userId != null and userId != ''">
+                and user_id = #{userId}
+            </if>
+        </where>
+    </select>
+    <insert id="batchInsert" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.BAssessDiffData" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+        insert into b_assess_diff_data (repayment_id,assess_year, assess_month, business_id,unit_id,group_id,user_id,
+                                        bus_unit_name, assess_unit_name, bus_group_name, assess_group_name, bus_user_name,assess_user_name,
+                                        bus_repay_remark,assess_repay_remark, bus_sum_repay_score,assess_sum_repay_score,bus_sum_obversion_score,
+                                        assess_sum_obversion_score,bus_customer_name,assess_customer_name,bus_province_name,assess_province_name,
+        bus_account_age,assess_account_age,bus_internal_assess_type,assess_internal_assess_type,bus_service_name,
+        assess_service_name,bus_product_type,assess_product_type,bus_entrust_date,assess_entrust_date,create_time)
+        values
+        <foreach collection="list" item="item" separator="," >
+           (#{item.repaymentId},#{item.assessYear},#{item.assessMonth},#{item.businessId},#{item.unitId},#{item.groupId},
+            #{item.userId},#{item.busUnitName}, #{item.assessUnitName},#{item.busGroupName},#{item.assessGroupName}, #{item.busUserName},
+            #{item.assessUserName},#{item.busRepayRemark}, #{item.assessRepayRemark},#{item.busSumRepayScore},#{item.assessSumRepayScore},
+            #{item.busSumObversionScore},#{item.assessSumObversionScore},#{item.busCustomerName},#{item.assessCustomerName},
+            #{item.busProvinceName},#{item.assessProvinceName},#{item.busAccountAge},#{item.assessAccountAge},#{item.busInternalAssessType},
+            #{item.assessInternalAssessType},#{item.busServiceName},#{item.assessServiceName},#{item.busProductType},#{item.assessProductType},
+            #{item.busEntrustDate},#{item.assessEntrustDate},#{item.createTime})
+        </foreach>
+    </insert>
+
+    <select id="getDiffDataByRepaymentId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from b_assess_diff_data
+        <where>
+            1=1
+            <if test="repaymentId != null and repaymentId != ''">
+                and repayment_id = #{repaymentId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getDiffDataByRepaymentIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from b_assess_diff_data
+        <where>
+            1=1
+            <if test="repaymentIds != null and repaymentIds.size>0">
+                AND repayment_id IN
+                <foreach collection="repaymentIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="getDiffDataByDateAndUser" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from b_assess_diff_data
+        <where>
+            1=1
+            <if test="assessYear != null and assessYear != ''">
+                and assess_year = #{assessYear}
+            </if>
+            <if test="assessMonth != null and assessMonth != ''">
+                and assess_month = #{assessMonth}
+            </if>
+            <if test="businessId != null and businessId != ''">
+                and business_id = #{businessId}
+            </if>
+            <if test="userId != null and userId != ''">
+                and user_id = #{userId}
+            </if>
+        </where>
+    </select>
+    <select id="getDiffDataByDateAndGroup" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from b_assess_diff_data
+        <where>
+            1=1
+            <if test="assessYear != null and assessYear != ''">
+                and assess_year = #{assessYear}
+            </if>
+            <if test="assessMonth != null and assessMonth != ''">
+                and assess_month = #{assessMonth}
+            </if>
+            <if test="businessId != null and businessId != ''">
+                and business_id = #{businessId}
+            </if>
+            <if test="groupIds!=null and groupIds.size>0" >
+                AND group_id IN
+                <foreach collection="groupIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </select>
+    <update id="batchUpdate" keyColumn="id" keyProperty="id" parameterType="com.rabbit.model.BAssessDiffData" useGeneratedKeys="true">
+        <!--@mbg.generated-->
+        <foreach collection="list" item="item" separator=";">
+            update
+            b_assess_diff_data
+            set
+            assess_year=#{item.assessYear},
+            assess_month=#{item.assessMonth},
+            business_id=#{item.businessId},
+            unit_id=#{item.unitId},
+            group_id=#{item.groupId},
+            user_id=#{item.userId},
+            bus_unit_name=#{item.busUnitName},
+            assess_unit_name=#{item.assessUnitName},
+            bus_group_name=#{item.busGroupName},
+            assess_group_name=#{item.assessGroupName},
+            bus_user_name=#{item.busUserName},
+            assess_user_name=#{item.assessUserName},
+            bus_repay_remark=#{item.busRepayRemark},
+            assess_repay_remark=#{item.assessRepayRemark},
+            bus_sum_repay_score=#{item.busSumRepayScore},
+            bus_sum_obversion_score=#{item.busSumObversionScore},
+            assess_sum_obversion_score=#{item.assessSumObversionScore},
+            assess_sum_repay_score=#{item.assessSumRepayScore},
+            bus_customer_name=#{item.busCustomerName},
+            assess_customer_name=#{item.assessCustomerName},
+            bus_province_name=#{item.busProvinceName},
+            assess_province_name=#{item.assessProvinceName},
+            bus_account_age=#{item.busAccountAge},
+            assess_account_age=#{item.assessAccountAge},
+            bus_internal_assess_type=#{item.busInternalAssessType},
+            assess_internal_assess_type=#{item.assessInternalAssessType},
+            bus_service_name=#{item.busServiceName},
+            assess_service_name=#{item.assessServiceName},
+            bus_product_type=#{item.busProductType},
+            assess_product_type=#{item.assessProductType},
+            bus_entrust_date=#{item.busEntrustDate},
+            assess_entrust_date=#{item.assessEntrustDate}
+            where id = #{item.id,jdbcType=BIGINT}
+        </foreach>
+    </update>
+</mapper>

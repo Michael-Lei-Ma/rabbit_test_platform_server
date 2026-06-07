@@ -1,0 +1,44 @@
+spring:
+  profiles:
+    active: test
+  application:
+    name: rabbit-platform-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      config:
+        namespace: ${nacos.config.namespace}
+        file-extension: yml
+nacos:
+  config:
+    namespace: ioscar-${spring.profiles.active}
+---
+spring:
+  cloud:
+    nacos:
+      config:
+        username: ioscar
+        password: ioscar123456.
+        contextPath: /nacos
+#        server-addr: nacos-headless.nacos:8848
+        server-addr: nacos.icbf.plus:8848
+        group: ${nacos.config.namespace}
+        extension-configs:
+          - data-id: ${spring.application.name}-${nacos.config.namespace}.yml
+            group: ${nacos.config.namespace}
+            refresh: true
+#          - data-id: ${spring.profiles.active}-iOscar-xxl-job.yml
+#            group: ${nacos.config.namespace}
+#            refresh: true
+          - data-id: ${spring.profiles.active}-iOscar-fastdfs.yml
+            group: ${nacos.config.namespace}
+            refresh: true
+      discovery:
+        username: ioscar
+        password: ioscar123456.
+        enable: true
+        register-enabled: true
+        server-addr: ${spring.cloud.nacos.config.server-addr}
+        namespace: ${nacos.config.namespace}
+        group: ${nacos.config.namespace}

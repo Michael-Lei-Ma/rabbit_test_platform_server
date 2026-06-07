@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.TUiTestcaseDtoMapper">
+    <resultMap id="BaseResultMap" type="com.rabbit.dto.ui.UiTestcaseDto">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="project_id" jdbcType="BIGINT" property="projectId"/>
+        <result column="timout_time" jdbcType="BIGINT" property="timoutTime"/>
+        <result column="fail_continue" jdbcType="INTEGER" property="failContinue"/>
+        <result column="flags" jdbcType="VARCHAR" property="flags"/>
+        <result column="params" jdbcType="LONGVARCHAR" property="params"/>
+        <result column="case_type" jdbcType="BIGINT" property="caseType"/>
+        <result column="remark" jdbcType="LONGVARCHAR" property="remark"/>
+        <result column="create_by" jdbcType="VARCHAR" property="createBy"/>
+        <result column="update_by" jdbcType="VARCHAR" property="updateBy"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+        <collection property="testSteps" column="id" ofType="com.rabbit.model.TUiTestcaseStep"
+                    fetchType="eager" select="com.rabbit.dao.TUiTestcaseStepMapper.findByTestcaseId"/>
+    </resultMap>
+
+    <select id="selectDtoByPrimaryKey" resultMap="BaseResultMap">
+        select *
+        from t_ui_testcase t where t.id = #{id,jdbcType=BIGINT}
+    </select>
+
+    <select id="selectByDtoByPrimaryKeyAndCaseType" resultMap="BaseResultMap">
+        select *
+        from t_ui_testcase t where t.id = #{id,jdbcType=BIGINT} and t.case_type = #{caseType,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectDtoBySuiteId" resultMap="BaseResultMap">
+        SELECT
+        t_ui_suite_case.id as suite_case_id ,t_ui_suite_case.suite_id,t_ui_testcase.*
+        FROM
+        t_ui_suite_case,
+        t_ui_testcase
+        WHERE t_ui_suite_case.case_id = t_ui_testcase.id
+        AND t_ui_suite_case.suite_id =  #{id,jdbcType=BIGINT}
+        order by t_ui_suite_case.sort
+    </select>
+</mapper>

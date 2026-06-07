@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.PerfVisitAssignUserMapper">
+
+   <!-- <resultMap id="BaseResultMap" type="com.icbf.assess.model.perf.PerfVisitAssignUser">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="repaymentId" column="repayment_id" jdbcType="BIGINT"/>
+            <result property="assessYear" column="assess_year" jdbcType="INTEGER"/>
+            <result property="assessMonth" column="assess_month" jdbcType="INTEGER"/>
+            <result property="visitRecordId" column="visit_record_id" jdbcType="BIGINT"/>
+            <result property="visited" column="visited" jdbcType="TINYINT"/>
+            <result property="visitUserId" column="visit_user_id" jdbcType="BIGINT"/>
+            <result property="visitUserName" column="visit_user_name" jdbcType="VARCHAR"/>
+            <result property="visitGroupId" column="visit_group_id" jdbcType="BIGINT"/>
+            <result property="visitGroupName" column="visit_group_name" jdbcType="VARCHAR"/>
+            <result property="visitUnitId" column="visit_unit_id" jdbcType="BIGINT"/>
+            <result property="visitUnitName" column="visit_unit_name" jdbcType="VARCHAR"/>
+            <result property="repayRate" column="repay_rate" jdbcType="DOUBLE"/>
+            <result property="isMain" column="is_main" jdbcType="TINYINT"/>
+            <result property="assessed" column="assessed" jdbcType="TINYINT"/>
+            <result property="userDeleted" column="user_deleted" jdbcType="TINYINT"/>
+            <result property="recordDeleted" column="record_deleted" jdbcType="TINYINT"/>
+            <result property="source" column="source" jdbcType="TINYINT"/>
+            <result property="syncTime" column="sync_time" jdbcType="TIMESTAMP"/>
+            <result property="createdTime" column="created_time" jdbcType="TIMESTAMP"/>
+            <result property="updatedTime" column="updated_time" jdbcType="TIMESTAMP"/>
+    </resultMap>-->
+
+    <sql id="Base_Column_List">
+        id,repayment_id,assess_year,
+        assess_month,visit_record_id,visited,
+        visit_user_id,visit_user_name,visit_group_id,visit_group_name,
+        visit_unit_id,visit_unit_name,repay_rate,
+        is_main,assessed,user_deleted,
+        record_deleted,source,sync_time,
+        created_time,updated_time
+    </sql>
+
+   <!-- <select id="queryVisitByGroup"
+            resultType="com.icbf.assess.client.model.dto.commission.BaseRepaymentAndAdjustByGroupDto">
+        SELECT
+            a.assess_year,
+            a.assess_month,
+            a.visit_unit_id AS unit_id,
+            a.visit_group_id AS group_id,
+            b.internal_assess_type,
+            b.customer_id,
+            b.service_name,
+            b.product_type,
+            b.product_two_type,
+            b.customer_hand,
+            b.account_age,
+            b.customer_area,
+            b.province_id,
+            b.city_id,
+            a.visit_user_id AS user_id,
+            a.visit_user_name AS user_name,
+            b.customer_name,
+            b.province_name,
+            b.city_name,
+            a.visit_group_name AS group_name,
+            a.visit_unit_name AS unit_name,
+            count(*) `count`,
+            0 sumAdjustScore,
+            0 AS sumPerformanceAmount,
+            0 AS sumRepayAmount,
+            0 AS sumValidAmount,
+            CONCAT( SUM( b.valid_amount * b.fee_rate * a.repay_rate ), '' ) sumRepaymentScore
+        FROM
+            perf_visit_assign_user a
+                JOIN perf_repayment b ON a.repayment_id = b.id
+        WHERE
+            a.assess_year = #{assessYear} AND a.assess_month =#{assessMonth}
+          AND b.givend = 0
+          AND b.credit_adjustment = 0
+        <if test="unitIdList != null and unitIdList.size() > 0">
+            AND a.visit_unit_id IN
+            <foreach collection="unitIdList" separator="," open="(" close=")" item="item">
+                ${item}
+            </foreach>
+        </if>
+        <if test="groupIdList != null and groupIdList.size() > 0">
+            AND a.visit_group_id IN
+            <foreach collection="groupIdList" separator="," open="(" close=")" item="item">
+                ${item}
+            </foreach>
+        </if>
+        <if test="userIdList != null and userIdList.size() > 0">
+            AND a.visit_user_id IN
+            <foreach collection="userIdList" separator="," open="(" close=")" item="item">
+                ${item}
+            </foreach>
+        </if>
+          AND a.user_deleted = 0 AND a.record_deleted = 0 AND b.deleted = 0
+        <if test="endTime != null">
+            AND b.created_time <![CDATA[< ]]> #{endTime}
+        </if>
+        AND a.visited = 1
+        GROUP BY
+            a.assess_year,
+            a.assess_month,
+            a.visit_unit_id,
+            a.visit_group_id,
+            b.internal_assess_type,
+            b.customer_id,
+            b.service_id,
+            b.product_type,
+            b.product_two_type,
+            b.customer_hand,
+            b.account_age,
+            b.customer_area,
+            b.province_id,
+            b.city_id,
+            a.visit_user_id
+    </select>-->
+</mapper>

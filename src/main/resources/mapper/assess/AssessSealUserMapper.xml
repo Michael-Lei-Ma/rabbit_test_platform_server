@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rabbit.dao.asses.AssessSealUserMapper">
+    <!--考核年月内在职人员-->
+    <select id="getJobUserQuantity" resultType="java.lang.Integer">
+        <![CDATA[
+        select count(1)
+        from assess_seal_user
+        where assess_year=#{assessYear} and assess_month=#{assessMonth}
+        and (quit_time IS NULL)
+        and bussiness_type=#{plate};
+        ]]>
+    </select>
+
+    <!--考核年月内离职人员-->
+    <select id="getQuitUserQuantity" resultType="java.lang.Integer">
+        <![CDATA[
+        select count(1)
+        from assess_seal_user
+        where assess_year=#{assessYear} and assess_month=#{assessMonth}
+          and ( quit_time IS NOT NULL AND ( quit_time >= #{quitStartDate} and quit_time < #{quitEndDate} ) )
+          and bussiness_type=#{plate};
+        ]]>
+    </select>
+
+    <!--考核在册人员-->
+    <select id="getAssessUserList" resultType="com.rabbit.dto.asses.AssessSealUser">
+        <![CDATA[
+        SELECT
+            assess_year,assess_month,user_id,user_code,user_name,unit_id,unit_name,group_id,group_name
+        FROM
+            assess_seal_user
+        WHERE
+           organization_role_id = #{roleId} -- 信控员47 信控主管44 信控经理43
+          AND assess_year=#{assessYear} and assess_month=#{assessMonth}
+          AND ( quit_time IS NULL OR ( quit_time >=  #{quitStartDate} AND quit_time < #{quitEndDate} ) )
+          AND bussiness_type =#{plate};
+        ]]>
+    </select>
+</mapper>
